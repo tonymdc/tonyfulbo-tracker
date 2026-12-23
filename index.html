@@ -30,7 +30,7 @@
 <section id="tab-registro"><div class="section-title"><h2>📅 Tu registro diario</h2><span>24 h · 72 h</span></div><p class="intro">Entrá a cada jornada y cambiá entre YouTube y TikTok. Al subir una captura, la app intentará leer las métricas automáticamente. Revisá los números antes de guardar.</p><div id="days"></div></section>
 <section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div></div></section>
 <section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. No borres los datos del sitio y exportá un respaldo.</p></div></section>
-<div class="foot">TONYFULBO TRACKER v5.7.11 · HECHO PARA COMPETIR Y CRECER</div>
+<div class="foot">TONYFULBO TRACKER v5.7.12 · HECHO PARA COMPETIR Y CRECER</div>
 </main><div class="toast" id="toast">Guardado correctamente ✓</div>
 <script>
 const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
@@ -64,7 +64,7 @@ function cleanNum(s){
  const n=parseFloat(x);
  return Number.isFinite(n)?Math.round(n*mult):null;
 }
-function extractMetrics(raw){
+function extractMetrics(raw,platform){
  const source=String(raw||'');
  const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
@@ -104,8 +104,9 @@ function extractMetrics(raw){
  // Fila de contadores: YouTube = vistas · me gusta · comentarios;
  // TikTok = vistas · me gusta · comentarios · compartidos · guardados.
  function rowNumbers(line){
-  const re=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;let m,arr=[];
+  const re=/(?:(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])|(?<![A-Za-z0-9])([o°][)）]))/g;let m,arr=[];
   while((m=re.exec(line))){
+   if(m[3]!==undefined){arr.push(0);continue;} // cero mal leído como "o)"
    if(line[m.index-1]===':'||/^\d{1,2}:\d{2}/.test(m[0]))continue; // hora (21:05)
    if(/^(19|20)\d{2}$/.test(m[1]))continue; // año (2026)
    const afterTxt=line.slice(m.index+m[0].length,m.index+m[0].length+5);
@@ -121,7 +122,7 @@ function extractMetrics(raw){
   }
   return arr;
  }
- function iconRow(){
+ function iconRow(platform){
   const stop=/resumen|métricas|metricas|visualizaciones|vistas|views|reproducciones|tiempo|porcentaje|retenci|vio\s+el|comentarios|me\s+gusta|cantidad|seguidores|suscriptores|likes|comments|shares|saved|guardados/i;
   let cluster=[];
   for(const line of lines){
@@ -145,6 +146,11 @@ function extractMetrics(raw){
    }
   }
   if(best)return makeRow(best.win);
+  // TikTok: si solo se leyeron vistas y me gusta (los otros íconos valen 0
+  // y el OCR no distingue los ceros), se completan los restantes en 0.
+  if(platform==='tt'&&cluster.length>=2&&cluster[0]>0){
+   return {views:String(cluster[0]),likes:String(cluster[1]),comments:'0',shares:'0',saves:'0'};
+  }
   const scaledRe=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;
   const intRe=/(\d{1,5})(?![\d.,])(?!\s*[kKmMxX])/g;
   for(let li=0;li<lines.length;li++){
@@ -168,7 +174,7 @@ function extractMetrics(raw){
   }
   return {};
  }
- const row=iconRow();
+ const row=iconRow(platform);
  for(const key of ['views','likes','comments','shares','saves'])if(row[key]!==undefined)out[key]=row[key];
  const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched|retensi[oó]n\s+promedio|vio\s+el\s+video|video\s+completo|complet[oó]\s+el\s+video|porcentaje\s+completado|completion\s+rate|percent\s+completed)/i;
  for(let i=0;i<lines.length;i++){
@@ -332,7 +338,7 @@ async function readOCR(file,status){
   if(objectURL)URL.revokeObjectURL(objectURL);
  }
 }
-async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;try{status.textContent='Guardando captura…';r[k].images.push(await storeImageData(file));data[i]=r;await safeSave()}catch(saveErr){console.warn('TONYFULBO: fallo al guardar captura.',saveErr);status.textContent='No se pudo guardar la captura: '+(saveErr&&saveErr.message?saveErr.message:'error desconocido')+'. Liberá espacio o probá con otra imagen.';continue}status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',shares:'compartidos',saves:'guardados',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await safeSave();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}data[i]=r;await safeSave();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
+async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;try{status.textContent='Guardando captura…';r[k].images.push(await storeImageData(file));data[i]=r;await safeSave()}catch(saveErr){console.warn('TONYFULBO: fallo al guardar captura.',saveErr);status.textContent='No se pudo guardar la captura: '+(saveErr&&saveErr.message?saveErr.message:'error desconocido')+'. Liberá espacio o probá con otra imagen.';continue}status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text,k),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',shares:'compartidos',saves:'guardados',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await safeSave();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}data[i]=r;await safeSave();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
 daysEl.addEventListener('change',async e=>{let t=e.target;if(t.dataset.upload!==undefined){let i=Number(t.dataset.upload),k=t.dataset.platform,files=[...t.files];if(files.length)await processUpload(i,k,files);t.value=''}});
 daysEl.addEventListener('input',e=>{let t=e.target;if(t.dataset.i!==undefined){let i=Number(t.dataset.i),r=ensure(i);if(t.dataset.platform)r[t.dataset.platform][t.dataset.field]=t.value;else r[t.dataset.field]=t.value;data[i]=r}});
 daysEl.addEventListener('click',async e=>{let sw=e.target.closest('[data-switch]');if(sw){let i=Number(sw.dataset.day),r=ensure(i);r.active=sw.dataset.switch;data[i]=r;await safeSave();render();let card=daysEl.querySelectorAll('.day')[i];card.open=true;return}let rm=e.target.closest('[data-remove-photo]');if(rm){let i=Number(rm.dataset.removePhoto),k=rm.dataset.platform,j=Number(rm.dataset.index),r=ensure(i);if(confirm('¿Eliminar esta captura?')){r[k].images.splice(j,1);data[i]=r;await safeSave();render();daysEl.querySelectorAll('.day')[i].open=true;toast('Captura eliminada ✓')}return}let save=e.target.closest('[data-save]');if(save){let i=Number(save.dataset.save);await safeSave();document.getElementById('saved'+i).textContent='Guardado ✓';updateSummary();toast('Jornada guardada ✓')}});
