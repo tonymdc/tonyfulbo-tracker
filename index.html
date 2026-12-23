@@ -111,7 +111,7 @@ function extractMetrics(raw){
  if(out.comments===undefined)
   out.comments=valueNearLabel(/(?:comentarios|comments)\b/i);
  out.followers=valueNearLabel(/(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|followers\s+gained|new\s+followers|new\s+subscribers)\b/i);
- const retentionLabels=/(?:porcentaje promedio de reproducci[oó]n|porcentaje medio de reproducci[oó]n|average percentage viewed|average percentage watched)/i;
+ const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched)/i;
  for(let i=0;i<lines.length;i++)if(retentionLabels.test(lines[i])){
   const candidate=[lines[i],lines[i+1]||'',lines[i+2]||''].join(' ');
   const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
