@@ -52,8 +52,9 @@ function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.c
 async function compressImageBlob(blob){try{if(!('createImageBitmap'in window))throw new Error('bitmap no disponible');const bmp=await createImageBitmap(blob);const max=1280;const scale=Math.min(1,max/Math.max(bmp.width||1,bmp.height||1));const w=Math.max(1,Math.round((bmp.width||1)*scale)),h=Math.max(1,Math.round((bmp.height||1)*scale));const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');if(!ctx)throw new Error('lienzo no disponible');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);if(bmp.close)bmp.close();return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('No se pudo comprimir la imagen.'))),'image/jpeg',0.84)}catch(e){console.warn('TONYFULBO: compresión omitida.',e);return blob}}
 async function storeImageData(file){const blob=await normalizeImageFile(file);const small=await compressImageBlob(blob);return await readBlobAsDataURL(small)}
 function cleanNum(s){
- let x=String(s||'').replace(/\s/g,'').replace(/[^0-9.,kKmM]/g,'').toLowerCase();
+ let x=String(s||'').replace(/\s/g,'').replace(/[^0-9.,kKmMxX]/g,'').toLowerCase();
  if(!x)return null;
+ if(/[xX]$/.test(String(s||'')))x=x.replace(/x$/,'k');
  let mult=1;
  if(x.endsWith('k')){mult=1000;x=x.slice(0,-1)}
  if(x.endsWith('m')){mult=1000000;x=x.slice(0,-1)}
@@ -67,32 +68,40 @@ function extractMetrics(raw){
  const source=String(raw||'');
  const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
- function valueNearLabel(labelRe){
-  for(let i=0;i<lines.length;i++){
-   const line=lines[i];
-   const match=line.match(labelRe);
-   if(!match)continue;
-   const after=line.slice((match.index||0)+match[0].length);
-   let m=after.match(/^\s*[\"'“”‘’»«]?\s*[:>\-]?\s*[\"'“”‘’»«]?\s*([0-9][0-9.,]*\s*[kKmM]?)/);
-   if(!m){
-    for(let j=i+1;j<=Math.min(i+1,lines.length-1)&&!m;j++)
-     m=lines[j].match(/^\s*([0-9][0-9.,]*\s*[kKmM]?)\s*$/);
+ // No tomar el número del encabezado "Clasificación por vistas" ni del paginado.
+ function afterPor(line,idx){return /por\s*$/i.test(line.slice(0,idx||0))}
+ function windowNumber(i,endIdx,preferPlain){
+  function parse(chunk){
+   const re=/([0-9][0-9.,]*\s*[kKmMxX]?)/g;let m,plain=null,scaled=null;
+   while((m=re.exec(chunk))){
+    const token=m[1].trim();
+    if(/^\s*%/.test(chunk.slice(m.index+m[1].length)))continue; // es retención
+    const n=cleanNum(token);if(n===null)continue;
+    if(/[kKmMxX]$/.test(token)){if(scaled===null)scaled=String(n)}else if(plain===null){plain=String(n)}
    }
-   if(m){const n=cleanNum(m[1]);if(n!==null)return String(n)}
+   return {plain,scaled};
+  }
+  const a=parse(lines[i].slice(endIdx)),b=parse(lines[i+1]||'');
+  return preferPlain?(a.plain??a.scaled??b.plain??b.scaled):(a.scaled??a.plain??b.scaled??b.plain);
+ }
+ function firstNumber(labelRe,preferPlain){
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i],m=line.match(labelRe);
+   if(!m||afterPor(line,m.index))continue;
+   const val=windowNumber(i,(m.index||0)+m[0].length,preferPlain);
+   if(val!==undefined&&val!==null)return val;
   }
   return undefined;
  }
- // Prefer values explicitly attached to their metric labels. Avoid fixed
- // screen-coordinate crops: they can read neighboring icons as zero or 29.
- out.views=valueNearLabel(/(?:^|[>.:]\s*)(?:vistas|views)\b/i);
- out.likes=valueNearLabel(/(?:cantidad\s+de\s*)?(?:me\s+gusta|likes|me\s+encanta)\b/i);
- out.comments=valueNearLabel(/(?:comentarios|comments)\b/i);
- out.followers=valueNearLabel(/(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|followers\s+gained|new\s+followers|new\s+subscribers)\b/i);
- const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched)/i;
+ out.views=firstNumber(/(?:vistas|views|reproducciones|visualizaciones)\b/i,false);
+ out.likes=firstNumber(/(?:cantidad\s+de\s*)?(?:me\s+gusta|me\s+encanta|me\s+gustan|likes|like|corazones|hearts)\b/i,true);
+ out.comments=firstNumber(/(?:comentarios|comments|commentarios|comentalos)\b/i,true);
+ out.followers=firstNumber(/(?:nuevos\s+seguidores|seguidores\s+nuevos|seguidores|nuevos\s+suscriptores|suscriptores\s+ganados|suscriptores|followers\s+gained|new\s+followers|new\s+subscribers|followers)\b/i,true);
+ const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched|retensi[oó]n\s+promedio)/i;
  for(let i=0;i<lines.length;i++){
   const idx=lines[i].search(retentionLabels);
   if(idx<0)continue;
-  const candidate=[lines[i].slice(idx),lines[i+1]||''].join(' ');
+  const candidate=[lines[i].slice(idx),lines[i+1]||'',lines[i+2]||''].join(' ');
   const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
   if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
  }
