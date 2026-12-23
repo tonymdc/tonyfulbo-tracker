@@ -62,24 +62,56 @@ function cleanNum(s){
  return Number.isFinite(n)?Math.round(n*mult):null;
 }
 function extractMetrics(raw){
- const lines=String(raw||'').split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
- const all=lines.join(' | '),out={};
- const num='([0-9][0-9.,]*\\s*[kKmM]?)';
- const patterns={
-  views:[new RegExp('(?:vistas|visualizaciones|reproducciones|views)\\s*[:：-]?\\s*'+num,'i'),new RegExp(num+'\\s*(?:vistas|visualizaciones|reproducciones|views)','i')],
-  likes:[new RegExp('(?:cantidad de\\s*)?(?:me gusta|likes|me encanta)\\s*[:：-]?\\s*'+num,'i'),new RegExp(num+'\\s*(?:me gusta|likes)','i')],
-  comments:[new RegExp('(?:comentarios|comments)\\s*[:：-]?\\s*'+num,'i'),new RegExp(num+'\\s*(?:comentarios|comments)','i')],
-  followers:[new RegExp('(?:nuevos seguidores|seguidores nuevos|nuevos suscriptores|suscriptores ganados|followers gained|new followers|new subscribers)\\s*[:：-]?\\s*'+num,'i'),new RegExp(num+'\\s*(?:nuevos seguidores|seguidores nuevos|nuevos suscriptores|suscriptores ganados|new followers|new subscribers)','i')]
- };
- for(const [key,res] of Object.entries(patterns)){
-  for(const line of lines){let m=res.map(re=>line.match(re)).find(Boolean);if(m){let v=cleanNum(m[1]);if(v!==null){out[key]=String(v);break}}}
-  if(out[key]===undefined){let m=res.map(re=>all.match(re)).find(Boolean);if(m){let v=cleanNum(m[1]);if(v!==null)out[key]=String(v)}}
+ const lines=String(raw||'').split(/\r?\n/)
+  .map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim())
+  .filter(Boolean);
+ const out={};
+ const numberRe=/([0-9][0-9.,]*\s*[kKmM]?)/;
+ function valueNearLabel(labelRe, reverseRe){
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   // A number is accepted only on the same OCR line as its metric label,
+   // or on one of the next two lines. Never search the entire page.
+   if(labelRe.test(line)){
+    const after=line.replace(labelRe,' ');
+    let m=after.match(numberRe);
+    if(!m){
+     for(let j=i+1;j<=Math.min(i+2,lines.length-1)&&!m;j++)
+      m=lines[j].match(/^\s*([0-9][0-9.,]*\s*[kKmM]?)\s*$/);
+    }
+    if(m){const n=cleanNum(m[1]);if(n!==null)return String(n)}
+   }
+   if(reverseRe){
+    const m=line.match(reverseRe);
+    if(m){const n=cleanNum(m[1]);if(n!==null)return String(n)}
+   }
+  }
+  return undefined;
  }
+ out.views=valueNearLabel(
+  /(?:vistas|visualizaciones|reproducciones|views)\b/i,
+  /([0-9][0-9.,]*\s*[kKmM]?)\s+(?:vistas|visualizaciones|reproducciones|views)\b/i
+ );
+ out.likes=valueNearLabel(
+  /(?:cantidad\s+de\s+)?(?:me\s+gusta|likes|me\s+encanta)\b/i,
+  /([0-9][0-9.,]*\s*[kKmM]?)\s+(?:me\s+gusta|likes)\b/i
+ );
+ out.comments=valueNearLabel(
+  /(?:comentarios|comments)\b/i,
+  /([0-9][0-9.,]*\s+(?:comentarios|comments))\b/i
+ );
+ out.followers=valueNearLabel(
+  /(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|followers\s+gained|new\s+followers|new\s+subscribers)\b/i,
+  /([0-9][0-9.,]*\s+(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|new\s+followers|new\s+subscribers))\b/i
+ );
+ for(const key of Object.keys(out))if(out[key]===undefined)delete out[key];
  const retentionLabels=/(?:porcentaje promedio de reproducci[oó]n|porcentaje medio de reproducci[oó]n|average percentage viewed|average percentage watched)/i;
- for(let i=0;i<lines.length;i++)if(retentionLabels.test(lines[i])){
-  const candidate=[lines[i],lines[i+1]||'',lines[i-1]||''].join(' ');
-  const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
-  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
+ for(let i=0;i<lines.length;i++){
+  if(retentionLabels.test(lines[i])){
+   const candidate=[lines[i],lines[i+1]||'',lines[i+2]||''].join(' ');
+   const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
+   if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
+  }
  }
  return out;
 }
