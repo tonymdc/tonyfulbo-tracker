@@ -30,7 +30,7 @@
 <section id="tab-registro"><div class="section-title"><h2>📅 Tu registro diario</h2><span>24 h · 72 h</span></div><p class="intro">Entrá a cada jornada y cambiá entre YouTube y TikTok. Al subir una captura, la app intentará leer las métricas automáticamente. Revisá los números antes de guardar.</p><div id="days"></div></section>
 <section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div></div></section>
 <section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. No borres los datos del sitio y exportá un respaldo.</p></div></section>
-<div class="foot">TONYFULBO TRACKER v5.7.10 · HECHO PARA COMPETIR Y CRECER</div>
+<div class="foot">TONYFULBO TRACKER v5.7.11 · HECHO PARA COMPETIR Y CRECER</div>
 </main><div class="toast" id="toast">Guardado correctamente ✓</div>
 <script>
 const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
@@ -129,12 +129,22 @@ function extractMetrics(raw){
    cluster=cluster.concat(rowNumbers(line.slice(0,cut)));
    if(stop.test(line)&&cluster.length>0)break;
   }
-  if(cluster.length>=3&&cluster[0]>=cluster[1]&&cluster[0]>=cluster[2]){
-   const row={views:String(cluster[0]),likes:String(cluster[1]),comments:String(cluster[2])};
-   if(cluster[3]!==undefined)row.shares=String(cluster[3]);
-   if(cluster[4]!==undefined)row.saves=String(cluster[4]);
+  function makeRow(arr){
+   const row={views:String(arr[0]),likes:String(arr[1]),comments:String(arr[2])};
+   if(arr[3]!==undefined)row.shares=String(arr[3]);
+   if(arr[4]!==undefined)row.saves=String(arr[4]);
    return row;
   }
+  // Ventana de 3 a 5 contadores cuyo primero sea el mayor: así descarta
+  // basura OCR anterior a la fila (ej. un "6" suelto en la barra superior).
+  let best=null;
+  for(let i=0;i<=cluster.length-3;i++){
+   const win=cluster.slice(i,i+5);
+   if(win.length>=3&&win[0]>0&&win[0]>=win[1]&&win[0]>=win[2]){
+    if(!best||win[0]>best.win[0]||(win[0]===best.win[0]&&win.length>best.win.length))best={win};
+   }
+  }
+  if(best)return makeRow(best.win);
   const scaledRe=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;
   const intRe=/(\d{1,5})(?![\d.,])(?!\s*[kKmMxX])/g;
   for(let li=0;li<lines.length;li++){
