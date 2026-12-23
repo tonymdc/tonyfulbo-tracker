@@ -30,7 +30,7 @@
 <section id="tab-registro"><div class="section-title"><h2>📅 Tu registro diario</h2><span>24 h · 72 h</span></div><p class="intro">Entrá a cada jornada y cambiá entre YouTube y TikTok. Al subir una captura, la app intentará leer las métricas automáticamente. Revisá los números antes de guardar.</p><div id="days"></div></section>
 <section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div></div></section>
 <section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. No borres los datos del sitio y exportá un respaldo.</p></div></section>
-<div class="foot">TONYFULBO TRACKER v5.7.8 · HECHO PARA COMPETIR Y CRECER</div>
+<div class="foot">TONYFULBO TRACKER v5.7.9 · HECHO PARA COMPETIR Y CRECER</div>
 </main><div class="toast" id="toast">Guardado correctamente ✓</div>
 <script>
 const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
@@ -68,7 +68,7 @@ function extractMetrics(raw){
  const source=String(raw||'');
  const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
- function nearPagination(chunk,idx,len){return /\b(?:de|of)\s*\d/i.test(chunk.slice(idx,idx+len+12))}
+ function nearPagination(chunk,idx,len){return /\b(?:de|of)\s*\d/i.test(chunk.slice(Math.max(0,idx-12),idx+len+12))}
  function afterPor(line,idx){return /por\s*$/i.test(line.slice(0,idx||0))}
  const TOKEN=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;
  function windowNumber(i,endIdx,preferPlain){
@@ -83,8 +83,8 @@ function extractMetrics(raw){
    }
    return {plain,scaled};
   }
-  const a=parse(lines[i].slice(endIdx)),b=parse(lines[i+1]||'');
-  return preferPlain?(a.plain??a.scaled??b.plain??b.scaled):(a.scaled??a.plain??b.scaled??b.plain);
+  const a=parse(lines[i].slice(endIdx)),b=parse(lines[i+1]||''),c=parse(lines[i+2]||'');
+  return preferPlain?(a.plain??a.scaled??b.plain??b.scaled??c.plain??c.scaled):(a.scaled??a.plain??b.scaled??b.plain??c.scaled??c.plain);
  }
  function firstNumber(labelRe,preferPlain){
   for(let i=0;i<lines.length;i++){
@@ -104,8 +104,15 @@ function extractMetrics(raw){
  // Fila de contadores: YouTube = vistas · me gusta · comentarios;
  // TikTok = vistas · me gusta · comentarios · compartidos · guardados.
  function rowNumbers(line){
-  const re=/(\d[0-9.,]*)(\s*[kKmMxX])?/g;let m,arr=[];
+  const re=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;let m,arr=[];
   while((m=re.exec(line))){
+   if(line[m.index-1]===':'||/^\d{1,2}:\d{2}/.test(m[0]))continue; // hora (21:05)
+   if(/^(19|20)\d{2}$/.test(m[1]))continue; // año (2026)
+   const afterTxt=line.slice(m.index+m[0].length,m.index+m[0].length+5);
+   if(/^\s*:/.test(afterTxt))continue;
+   if(/^\s*(h|min|m|s|seg|min\.?|s\.)/i.test(afterTxt))continue; // duración (31.10 s)
+   const ctx=line.slice(Math.max(0,m.index-10),m.index)+' '+line.slice(m.index+m[0].length,m.index+m[0].length+10);
+   if(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/i.test(ctx))continue;
    if(/^\s*%/.test(line.slice(m.index+m[0].length,m.index+m[0].length+3)))continue;
    if(nearPagination(line,m.index,m[0].length))continue;
    const n=cleanNum(m[0].trim());if(n===null||n<0)continue;
@@ -114,18 +121,19 @@ function extractMetrics(raw){
   return arr;
  }
  function iconRow(){
-  let best=[];
+  const stop=/resumen|métricas|metricas|visualizaciones|vistas|views|reproducciones|tiempo|porcentaje|retenci|vio\s+el|comentarios|me\s+gusta|cantidad|seguidores|suscriptores|likes|comments|shares|saved|guardados/i;
+  let cluster=[];
   for(const line of lines){
-   const arr=rowNumbers(line);
-   if(arr.length>=3&&arr.length>best.length&&arr[0]>=arr[1]&&arr[0]>=arr[2])best=arr;
+   if(stop.test(line)&&cluster.length>0)break;
+   cluster=cluster.concat(rowNumbers(line));
   }
-  if(best.length>=3){
-   const row={views:String(best[0]),likes:String(best[1]),comments:String(best[2])};
-   if(best[3]!==undefined)row.shares=String(best[3]);
-   if(best[4]!==undefined)row.saves=String(best[4]);
+  if(cluster.length>=3&&cluster[0]>=cluster[1]&&cluster[0]>=cluster[2]){
+   const row={views:String(cluster[0]),likes:String(cluster[1]),comments:String(cluster[2])};
+   if(cluster[3]!==undefined)row.shares=String(cluster[3]);
+   if(cluster[4]!==undefined)row.saves=String(cluster[4]);
    return row;
   }
-  const scaledRe=/(\d[0-9.,]*)(\s*[kKmMxX])?/g;
+  const scaledRe=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;
   const intRe=/(\d{1,5})(?![\d.,])(?!\s*[kKmMxX])/g;
   for(let li=0;li<lines.length;li++){
    let m;scaledRe.lastIndex=0;
