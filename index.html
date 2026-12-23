@@ -30,7 +30,7 @@
 <section id="tab-registro"><div class="section-title"><h2>📅 Tu registro diario</h2><span>24 h · 72 h</span></div><p class="intro">Entrá a cada jornada y cambiá entre YouTube y TikTok. Al subir una captura, la app intentará leer las métricas automáticamente. Revisá los números antes de guardar.</p><div id="days"></div></section>
 <section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div></div></section>
 <section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. No borres los datos del sitio y exportá un respaldo.</p></div></section>
-<div class="foot">TONYFULBO TRACKER · HECHO PARA COMPETIR Y CRECER</div>
+<div class="foot">TONYFULBO TRACKER v5.7.7 · HECHO PARA COMPETIR Y CRECER</div>
 </main><div class="toast" id="toast">Guardado correctamente ✓</div>
 <script>
 const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
@@ -68,7 +68,7 @@ function extractMetrics(raw){
  const source=String(raw||'');
  const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
- function nearPagination(chunk,idx,len){return /\b(?:de|of)\s*\d/i.test(chunk.slice(idx,idx+len))}
+ function nearPagination(chunk,idx,len){return /\b(?:de|of)\s*\d/i.test(chunk.slice(idx,idx+len+12))}
  function afterPor(line,idx){return /por\s*$/i.test(line.slice(0,idx||0))}
  const TOKEN=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;
  function windowNumber(i,endIdx,preferPlain){
@@ -102,15 +102,27 @@ function extractMetrics(raw){
  // Fila de contadores del video (gráfico de vistas, corazón, comentarios):
  // corrige cuando la sección de etiquetas pierde un punto decimal o lee el paginado.
  function iconRow(){
-  const re=/(\d[0-9.,]*)(\s*[kKmMxX])?(?:[^\d%]{0,8}?)(\d{1,5})(?!\d)(?:[^\d%]{0,8}?)(\d{1,5})(?!\d)/g;
-  for(const t of lines){
-   let m;re.lastIndex=0;
-   while((m=re.exec(t))){
-    if(/^\s*%/.test(t.slice(m.index+(m[1]+(m[2]||'')).length,m.index+(m[1]+(m[2]||'')).length+3)))continue;
-    if(nearPagination(t,m.index,m[0].length))continue;
-    const v=cleanNum(m[1]+(m[2]||'')),l=cleanNum(m[3]),c=cleanNum(m[4]);
-    if(v===null||l===null||c===null||v<=0||l<0||c<0||l>v||c>v)continue;
-    return {views:String(v),likes:String(l),comments:String(c)};
+  const scaledRe=/(\d[0-9.,]*)(\s*[kKmMxX])?/g;
+  const intRe=/(\d{1,5})(?![\d.,])(?!\s*[kKmMxX])/g;
+  function intsAfter(li,after){
+   const pool=[after,lines[li+1]||'',lines[li+2]||''];const out=[];
+   for(const chunk of pool){if(out.length>=2)break;let m;intRe.lastIndex=0;
+    while((m=intRe.exec(chunk))){
+     if(/^\s*%/.test(chunk.slice(m.index+m[0].length,m.index+m[0].length+3)))continue;
+     if(nearPagination(chunk,m.index,m[0].length))continue;
+     const n=cleanNum(m[1]);if(n===null||n<0)continue;
+     out.push(n);if(out.length>=2)break;
+    }}
+   return out;
+  }
+  for(let li=0;li<lines.length;li++){
+   let m;scaledRe.lastIndex=0;
+   while((m=scaledRe.exec(lines[li]))){
+    if(!m[2])continue;
+    if(/^\s*%/.test(lines[li].slice(m.index+m[0].length,m.index+m[0].length+3)))continue;
+    const v=cleanNum(m[1]+m[2]);if(v===null||v<=0)continue;
+    const ints=intsAfter(li,lines[li].slice(m.index+m[0].length));
+    if(ints.length>=2&&ints[0]<=v&&ints[1]<=v)return {views:String(v),likes:String(ints[0]),comments:String(ints[1])};
    }
   }
   return {};
