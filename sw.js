@@ -1,4 +1,4 @@
-const CACHE='tonyfulbo-v5-7-4';
+const CACHE='tonyfulbo-v5-7-5';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./escudo-tonyfulbo.png','./tonyfulbo-192.png','./tonyfulbo-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('tonyfulbo-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
