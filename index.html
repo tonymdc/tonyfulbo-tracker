@@ -209,11 +209,21 @@ async function getOCRWorker(status){
  return await ocrWorkerPromise;
 }
 async function readOCR(file,status){
- const canvas=await preprocessImage(file);
  const worker=await getOCRWorker(status);
- await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
- const result=await worker.recognize(canvas);
- return result.data.text||'';
+ // Prefer the enhanced canvas path. If Android's browser cannot decode the
+ // selected JPEG into canvas, pass the original File directly to Tesseract.
+ try{
+  const canvas=await preprocessImage(file);
+  await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+  const result=await worker.recognize(canvas);
+  return result.data.text||'';
+ }catch(preprocessError){
+  console.warn('TONYFULBO: no se pudo preparar la imagen; se intentará OCR directo.',preprocessError);
+  if(status)status.textContent='El navegador no pudo mejorar la imagen; intentando lectura directa…';
+  await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+  const result=await worker.recognize(file);
+  return result.data.text||'';
+ }
 }
 async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}
  data[i]=r;await putAll();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
