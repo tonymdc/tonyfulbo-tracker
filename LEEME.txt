@@ -1,0 +1,14 @@
+TONYFULBO - Seguimiento de 7 días
+
+Esta versión es una aplicación web instalable (PWA), no un APK Android nativo.
+Incluye registro diario de vistas, me gusta, comentarios, seguidores, notas y capturas de pantalla para YouTube y TikTok.
+Los datos se guardan localmente en el navegador del dispositivo mediante IndexedDB.
+
+Para usarla:
+1. Publicá los archivos en un alojamiento HTTPS (por ejemplo GitHub Pages).
+2. Abrí el enlace desde Chrome o Brave en Android.
+3. Menú del navegador > Instalar aplicación / Añadir a pantalla de inicio.
+4. La app puede abrirse desde el icono y guardar datos en ese dispositivo.
+
+Importante: no borres los datos del navegador. Usá Exportar respaldo periódicamente.
+El entorno de creación no dispone de Android SDK/Gradle, por lo que no fue posible compilar un APK instalable aquí.
