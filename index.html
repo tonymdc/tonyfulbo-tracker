@@ -65,55 +65,33 @@ function extractMetrics(raw){
  const source=String(raw||'');
  const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
- function region(name){
-  const marker='__'+name+'__',start=source.indexOf(marker);
-  if(start<0)return '';
-  const tail=source.slice(start+marker.length);
-  const next=tail.search(/__[A-Z_]+__/);
-  return (next<0?tail:tail.slice(0,next)).trim();
- }
- function numbers(s){
-  return [...String(s||'').matchAll(/[0-9][0-9.,]*\s*[kKmM]?/g)]
-   .map(m=>cleanNum(m[0])).filter(v=>v!==null);
- }
- // Each number is read from a crop containing only one metric, not from a
- // mixed row where icons can be mistaken for digits.
- const dedicatedViews=numbers(region('VIEWS_VALUE'));
- const summaryViews=numbers(region('SUMMARY_VIEWS'));
- const summaryLikes=numbers(region('SUMMARY_LIKES'));
- const summaryComments=numbers(region('SUMMARY_COMMENTS'));
- if(dedicatedViews.length)out.views=String(dedicatedViews[dedicatedViews.length-1]);
- else if(summaryViews.length)out.views=String(summaryViews[0]);
- if(summaryLikes.length)out.likes=String(summaryLikes[0]);
- if(summaryComments.length)out.comments=String(summaryComments[0]);
-
  function valueNearLabel(labelRe,excludeRe){
   for(let i=0;i<lines.length;i++){
    const line=lines[i];
    if(excludeRe&&excludeRe.test(line))continue;
-   if(labelRe.test(line)){
-    const after=line.replace(labelRe,' ');
-    let m=after.match(/([0-9][0-9.,]*\s*[kKmM]?)/);
-    if(!m){
-     for(let j=i+1;j<=Math.min(i+2,lines.length-1)&&!m;j++)
-      m=lines[j].match(/^\s*([0-9][0-9.,]*\s*[kKmM]?)\s*$/);
-    }
-    if(m){const n=cleanNum(m[1]);if(n!==null)return String(n)}
+   const match=line.match(labelRe);
+   if(!match)continue;
+   const after=line.slice((match.index||0)+match[0].length);
+   let m=after.match(/^\s*[\"'“”‘’»«]?\s*[:>\-]?\s*[\"'“”‘’»«]?\s*([0-9][0-9.,]*\s*[kKmM]?)/);
+   if(!m){
+    for(let j=i+1;j<=Math.min(i+1,lines.length-1)&&!m;j++)
+     m=lines[j].match(/^\s*([0-9][0-9.,]*\s*[kKmM]?)\s*$/);
    }
+   if(m){const n=cleanNum(m[1]);if(n!==null)return String(n)}
   }
   return undefined;
  }
- // Never treat "Clasificación por vistas: 2 de 10" as the views metric.
- if(out.views===undefined)
-  out.views=valueNearLabel(/(?:^|[>.:]\s*)(?:vistas|views)\b/i,/clasificaci[oó]n\s+por\s+vistas/i);
- if(out.likes===undefined)
-  out.likes=valueNearLabel(/(?:cantidad\s+de\s*)?(?:me\s+gusta|likes|me\s+encanta)\b/i);
- if(out.comments===undefined)
-  out.comments=valueNearLabel(/(?:comentarios|comments)\b/i);
+ // Prefer values explicitly attached to their metric labels. Avoid fixed
+ // screen-coordinate crops: they can read neighboring icons as zero or 29.
+ out.views=valueNearLabel(/(?:^|[>.:]\s*)(?:vistas|views)\b/i);
+ out.likes=valueNearLabel(/(?:cantidad\s+de\s*)?(?:me\s+gusta|likes|me\s+encanta)\b/i);
+ out.comments=valueNearLabel(/(?:comentarios|comments)\b/i);
  out.followers=valueNearLabel(/(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|followers\s+gained|new\s+followers|new\s+subscribers)\b/i);
  const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched)/i;
- for(let i=0;i<lines.length;i++)if(retentionLabels.test(lines[i])){
-  const candidate=[lines[i],lines[i+1]||'',lines[i+2]||''].join(' ');
+ for(let i=0;i<lines.length;i++){
+  const idx=lines[i].search(retentionLabels);
+  if(idx<0)continue;
+  const candidate=[lines[i].slice(idx),lines[i+1]||''].join(' ');
   const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
   if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
  }
@@ -233,34 +211,9 @@ async function getOCRWorker(status){
 async function readOCR(file,status){
  const canvas=await preprocessImage(file);
  const worker=await getOCRWorker(status);
- async function recognize(source,psm='7'){
-  await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
-  const result=await worker.recognize(source);
-  return result.data.text||'';
- }
- const full=await recognize(canvas,'11');
- const w=canvas.width,h=canvas.height;
- function crop(x1,y1,x2,y2){
-  const c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(w*(x2-x1)));
-  c.height=Math.max(1,Math.round(h*(y2-y1)));
-  const ctx=c.getContext('2d');
-  ctx.drawImage(canvas,Math.round(w*x1),Math.round(h*y1),c.width,c.height,0,0,c.width,c.height);
-  return c;
- }
- // Coordinates are calibrated to the supplied 1142x1292 YouTube Studio
- // screenshot. Separate number-only crops prevent icon OCR from shifting
- // values between views, likes and comments.
- const summaryViews=await recognize(crop(.135,.325,.255,.375));
- const summaryLikes=await recognize(crop(.355,.325,.425,.375));
- const summaryComments=await recognize(crop(.535,.325,.575,.375));
- // Dedicated "Vistas" value row, below "Clasificación por vistas".
- const viewsValue=await recognize(crop(.725,.525,.835,.585));
- return full+
-  '\\n__SUMMARY_VIEWS__\\n'+summaryViews+
-  '\\n__SUMMARY_LIKES__\\n'+summaryLikes+
-  '\\n__SUMMARY_COMMENTS__\\n'+summaryComments+
-  '\\n__VIEWS_VALUE__\\n'+viewsValue;
+ await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+ const result=await worker.recognize(canvas);
+ return result.data.text||'';
 }
 async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}
  data[i]=r;await putAll();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
