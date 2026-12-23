@@ -116,7 +116,43 @@ function extractMetrics(raw){
  return out;
 }
 async function preprocessImage(file){
- const bmp=await createImageBitmap(file);const maxW=2400,scale=Math.min(3,maxW/bmp.width,3);const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,w,h);const im=ctx.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const g=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;const v=Math.max(0,Math.min(255,(g-105)*1.55+128));im.data[i]=im.data[i+1]=im.data[i+2]=v;}ctx.putImageData(im,0,0);return canvas.toDataURL('image/png');
+ // Decode with the browser, draw to a real canvas, and give that canvas
+ // directly to Tesseract. Avoid passing a large base64 data URL, which can
+ // fail to decode on some Android/WebView combinations.
+ let source=null,objectUrl=null;
+ try{
+  if('createImageBitmap' in window){
+   try{source=await createImageBitmap(file)}catch(e){source=null}
+  }
+  if(!source){
+   objectUrl=URL.createObjectURL(file);
+   source=await new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error('El navegador no pudo abrir esta imagen. Probá con una captura PNG o JPG.'));
+    img.src=objectUrl;
+   });
+  }
+  const sw=source.width||source.naturalWidth,sh=source.height||source.naturalHeight;
+  if(!sw||!sh)throw new Error('La imagen no tiene dimensiones válidas.');
+  const scale=Math.min(2,2400/sw,2400/sh);
+  const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!ctx)throw new Error('No se pudo preparar el lienzo de imagen en este navegador.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(source,0,0,w,h);
+  const im=ctx.getImageData(0,0,w,h);
+  for(let i=0;i<im.data.length;i+=4){
+   const g=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;
+   const v=Math.max(0,Math.min(255,(g-105)*1.55+128));
+   im.data[i]=im.data[i+1]=im.data[i+2]=v;
+  }
+  ctx.putImageData(im,0,0);
+  return canvas;
+ }finally{
+  if(source&&typeof source.close==='function')source.close();
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+ }
 }
 let ocrWorkerPromise=null;
 async function getOCRWorker(status){
@@ -145,7 +181,7 @@ async function readOCR(file,status){
  }
  return texts.sort((a,b)=>b.length-a.length).join('\n');
 }
-async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. Probá de nuevo con conexión estable.'}}
+async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}
  data[i]=r;await putAll();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
 daysEl.addEventListener('change',async e=>{let t=e.target;if(t.dataset.upload!==undefined){let i=Number(t.dataset.upload),k=t.dataset.platform,files=[...t.files];if(files.length)await processUpload(i,k,files);t.value=''}});
 daysEl.addEventListener('input',e=>{let t=e.target;if(t.dataset.i!==undefined){let i=Number(t.dataset.i),r=ensure(i);if(t.dataset.platform)r[t.dataset.platform][t.dataset.field]=t.value;else r[t.dataset.field]=t.value;data[i]=r}});
