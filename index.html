@@ -20,7 +20,7 @@
 .platform-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.platform-tabs button{border:1px solid #51452c;background:#171717;color:#d5cdbd;border-radius:12px;padding:12px 8px;font-weight:900;font-size:12px}.platform-tabs button.active.yt{background:linear-gradient(135deg,#ff8a8a,#b92525);color:#1b0808;border-color:#ff9c9c}.platform-tabs button.active.tt{background:linear-gradient(135deg,#f7d45b,#d69d08);color:#17120a;border-color:#f5d66b}.platform{border-top:0;padding-top:0;margin-top:0}.platform h3{font-size:15px}.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field label{font-size:11px}.field input{font-size:16px;padding:13px 10px}.upload{margin-top:14px}.upload-help{font-size:10px;color:#b9ae98;margin:6px 0 9px}.preview-item{position:relative;width:76px}.preview-item img{width:76px;height:88px;display:block}.remove-photo{position:absolute;right:-6px;top:-7px;width:25px;height:25px;border:1px solid #ff8c8c;border-radius:50%;background:#8e1717;color:#fff;font-weight:900;line-height:1}.ocr-status{font-size:11px;color:#f3d56d;margin-top:8px;min-height:16px}.platform-empty{font-size:11px;color:#aaa49a;margin:0 0 10px}.day-tabs{position:sticky;top:0;z-index:5;background:#111;padding:4px 0 8px}.btn.small{padding:7px 10px;font-size:10px}.fields .field input{appearance:textfield}.fields .field input::-webkit-inner-spin-button{appearance:none}
 @media(max-width:440px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js?v=5"></script>
 </head>
 <body><main>
 <header class="topline"><div class="brand-mini"><img src="./tonyfulbo-192.png" alt="Escudo TONYFULBO"><span>TONYFULBO <span style="color:#fff">STUDIO</span></span></div><span class="live">● RETO ACTIVO</span></header>
@@ -70,13 +70,34 @@ function extractMetrics(text){
 async function preprocessImage(file){
  const bmp=await createImageBitmap(file);const maxW=2400,scale=Math.min(3,maxW/bmp.width,3);const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,w,h);const im=ctx.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const g=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;const v=Math.max(0,Math.min(255,(g-105)*1.55+128));im.data[i]=im.data[i+1]=im.data[i+2]=v;}ctx.putImageData(im,0,0);return canvas.toDataURL('image/png');
 }
-async function readOCR(file){
- if(!window.Tesseract)throw new Error('No se pudo cargar el lector OCR. Revisá tu conexión a internet.');
- const img=await preprocessImage(file);let texts=[];
- for(const psm of [6,11]){try{const r=await Tesseract.recognize(img,'eng',{tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});texts.push(r.data.text||'')}catch(e){}}
+let ocrWorkerPromise=null;
+async function getOCRWorker(status){
+ if(!window.Tesseract||typeof Tesseract.createWorker!=='function')throw new Error('No se pudo cargar Tesseract.js desde el CDN. Revisá la conexión o el bloqueador de contenido.');
+ if(!ocrWorkerPromise){
+  ocrWorkerPromise=(async()=>{
+   const worker=await Tesseract.createWorker('spa+eng',1,{
+    workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+    langPath:'https://tessdata.projectnaptha.com/4.0.0',
+    logger:m=>{if(status&&m.status){let pct=typeof m.progress==='number'?' '+Math.round(m.progress*100)+'%':'';status.textContent='Leyendo captura: '+m.status+pct+'…'}}
+   });
+   return worker;
+  })().catch(err=>{ocrWorkerPromise=null;throw err});
+ }
+ return await ocrWorkerPromise;
+}
+async function readOCR(file,status){
+ const img=await preprocessImage(file);
+ const worker=await getOCRWorker(status);
+ let texts=[];
+ for(const psm of ['11','6']){
+  await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
+  const result=await worker.recognize(img);
+  texts.push(result.data.text||'');
+ }
  return texts.sort((a,b)=>b.length-a.length).join('\n');
 }
-async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){status.textContent='Captura guardada. Falló el lector automático; revisá la conexión y completá los datos manualmente.'}}
+async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. Probá de nuevo con conexión estable.'}}
  data[i]=r;await putAll();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
 daysEl.addEventListener('change',async e=>{let t=e.target;if(t.dataset.upload!==undefined){let i=Number(t.dataset.upload),k=t.dataset.platform,files=[...t.files];if(files.length)await processUpload(i,k,files);t.value=''}});
 daysEl.addEventListener('input',e=>{let t=e.target;if(t.dataset.i!==undefined){let i=Number(t.dataset.i),r=ensure(i);if(t.dataset.platform)r[t.dataset.platform][t.dataset.field]=t.value;else r[t.dataset.field]=t.value;data[i]=r}});
