@@ -30,7 +30,7 @@
 <section id="tab-registro"><div class="section-title"><h2>📅 Tu registro diario</h2><span>24 h · 72 h</span></div><p class="intro">Entrá a cada jornada y cambiá entre YouTube y TikTok. Al subir una captura, la app intentará leer las métricas automáticamente. Revisá los números antes de guardar.</p><div id="days"></div></section>
 <section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div></div></section>
 <section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. No borres los datos del sitio y exportá un respaldo.</p></div></section>
-<div class="foot">TONYFULBO TRACKER v5.7.9 · HECHO PARA COMPETIR Y CRECER</div>
+<div class="foot">TONYFULBO TRACKER v5.7.10 · HECHO PARA COMPETIR Y CRECER</div>
 </main><div class="toast" id="toast">Guardado correctamente ✓</div>
 <script>
 const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
@@ -110,7 +110,8 @@ function extractMetrics(raw){
    if(/^(19|20)\d{2}$/.test(m[1]))continue; // año (2026)
    const afterTxt=line.slice(m.index+m[0].length,m.index+m[0].length+5);
    if(/^\s*:/.test(afterTxt))continue;
-   if(/^\s*(h|min|m|s|seg|min\.?|s\.)/i.test(afterTxt))continue; // duración (31.10 s)
+   if(/^\s*['’]?s\b/i.test(afterTxt))continue; // segundos / "3110's"
+   if(/^\s*(h|min|m|seg|min\.?|s\.)/i.test(afterTxt))continue; // duración (31.10 s)
    const ctx=line.slice(Math.max(0,m.index-10),m.index)+' '+line.slice(m.index+m[0].length,m.index+m[0].length+10);
    if(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/i.test(ctx))continue;
    if(/^\s*%/.test(line.slice(m.index+m[0].length,m.index+m[0].length+3)))continue;
@@ -124,8 +125,9 @@ function extractMetrics(raw){
   const stop=/resumen|métricas|metricas|visualizaciones|vistas|views|reproducciones|tiempo|porcentaje|retenci|vio\s+el|comentarios|me\s+gusta|cantidad|seguidores|suscriptores|likes|comments|shares|saved|guardados/i;
   let cluster=[];
   for(const line of lines){
+   const cut=stop.test(line)?line.search(stop):line.length;
+   cluster=cluster.concat(rowNumbers(line.slice(0,cut)));
    if(stop.test(line)&&cluster.length>0)break;
-   cluster=cluster.concat(rowNumbers(line));
   }
   if(cluster.length>=3&&cluster[0]>=cluster[1]&&cluster[0]>=cluster[2]){
    const row={views:String(cluster[0]),likes:String(cluster[1]),comments:String(cluster[2])};
