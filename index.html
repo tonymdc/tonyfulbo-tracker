@@ -145,28 +145,51 @@ async function normalizeImageFile(file){
  }
  return file;
 }
-async function imageElementFromBlob(blob){
- const url=URL.createObjectURL(blob);
+function readBlobAsDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result||''));
+  reader.onerror=()=>reject(new Error('FileReader no pudo leer el archivo seleccionado.'));
+  reader.onabort=()=>reject(new Error('Se interrumpió la lectura del archivo.'));
+  reader.readAsDataURL(blob);
+ });
+}
+function loadImageFromURL(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error('El navegador rechazó la imagen al decodificarla.'));
+  img.decoding='async';
+  img.src=url;
+ });
+}
+async function loadImageSource(blob){
+ // First use the browser bitmap decoder.
+ if('createImageBitmap' in window){
+  try{return {source:await createImageBitmap(blob),cleanup:()=>{}}}catch(e){}
+ }
+ // FileReader data URL is a separate decoding path from blob/object URLs.
  try{
-  return await new Promise((resolve,reject)=>{
-   const img=new Image();
-   img.onload=()=>resolve(img);
-   img.onerror=()=>reject(new Error('El navegador no pudo decodificar el archivo ('+(blob.type||'tipo desconocido')+'). Si es HEIC/HEIF, probá convertirlo a JPG.'));
-   img.src=url;
-  });
- }finally{
-  // Keep URL alive until the image has loaded; revoke after decoding.
-  URL.revokeObjectURL(url);
+  const dataURL=await readBlobAsDataURL(blob);
+  const img=await loadImageFromURL(dataURL);
+  return {source:img,cleanup:()=>{}};
+ }catch(dataError){}
+ // Last fallback: keep the object URL alive until the canvas draw is complete.
+ const objectURL=URL.createObjectURL(blob);
+ try{
+  const img=await loadImageFromURL(objectURL);
+  return {source:img,cleanup:()=>URL.revokeObjectURL(objectURL)};
+ }catch(err){
+  URL.revokeObjectURL(objectURL);
+  throw new Error('Fallaron los decodificadores del navegador para '+(blob.type||'archivo sin MIME')+'. Probá abrir y volver a guardar la imagen como JPG o PNG.');
  }
 }
 async function preprocessImage(originalFile){
  let file=await normalizeImageFile(originalFile);
- let source=null;
+ let loaded=null;
  try{
-  if('createImageBitmap' in window){
-   try{source=await createImageBitmap(file)}catch(e){source=null}
-  }
-  if(!source)source=await imageElementFromBlob(file);
+  loaded=await loadImageSource(file);
+  const source=loaded.source;
   const sw=source.width||source.naturalWidth,sh=source.height||source.naturalHeight;
   if(!sw||!sh)throw new Error('La imagen se abrió, pero no tiene dimensiones válidas.');
   const scale=Math.min(2,2400/sw,2400/sh);
@@ -187,7 +210,8 @@ async function preprocessImage(originalFile){
   const detail='Archivo: '+(originalFile.name||'sin nombre')+' · tipo: '+(originalFile.type||'desconocido')+' · tamaño: '+Math.round((originalFile.size||0)/1024)+' KB. ';
   throw new Error(detail+(err&&err.message?err.message:'No se pudo preparar la imagen.'));
  }finally{
-  if(source&&typeof source.close==='function')source.close();
+  if(loaded&&loaded.cleanup)loaded.cleanup();
+  if(loaded&&loaded.source&&typeof loaded.source.close==='function')loaded.source.close();
  }
 }
 let ocrWorkerPromise=null;
