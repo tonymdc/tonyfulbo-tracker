@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Panel de seguimiento de estadísticas de TONYFULBO en YouTube Shorts y TikTok.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./tonyfulbo-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./tonyfulbo-192.png">
+<title>TONYFULBO Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1b17;--line:#373126;--gold:#f2bd18;--gold2:#ffd95b;--red:#9e171c;--red2:#d33a35;--white:#f8f6ef;--muted:#aaa49a;--green:#58d68d;--shadow:0 14px 38px #0008}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#49330e 0,#17120a 25%,var(--bg) 65%);color:var(--white);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 13px env(safe-area-inset-bottom)}button,input,textarea{font:inherit}button{cursor:pointer}main{max-width:760px;margin:auto;padding:16px 0 42px}.topline{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 13px}.brand-mini{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.11em;font-size:12px;color:var(--gold)}.brand-mini img{width:34px;height:34px;border-radius:11px;object-fit:cover;border:1px solid #d6a817}.live{font-size:10px;letter-spacing:.12em;color:#e9d28a;border:1px solid #594719;border-radius:30px;padding:6px 9px;background:#211a0b}
+.hero{position:relative;overflow:hidden;border:1px solid #6e5418;border-radius:25px;background:#111;box-shadow:var(--shadow);min-height:300px}.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;opacity:.58}.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#090909ed 0%,#090909b8 48%,#09090920 100%),linear-gradient(0deg,#090909 0%,transparent 68%)}.hero-content{position:relative;padding:25px 21px 19px;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold2);font-weight:900}.hero h1{font-size:clamp(31px,8vw,48px);line-height:.98;letter-spacing:-.045em;margin:8px 0 9px;text-shadow:0 3px 16px #000}.hero h1 span{color:var(--gold)}.hero p{max-width:390px;margin:0;color:#e2ddd1;font-size:13px}.period{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:7px 11px;border-radius:30px;background:#211a0d;border:1px solid #775b1b;color:#ffdc6b;font-size:11px;font-weight:800;width:max-content}.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.timebox{padding:11px 12px;border-radius:14px;background:#171717e8;border:1px solid #51401b;backdrop-filter:blur(8px)}.timebox small{display:block;color:#b9b1a2;font-size:10px}.timebox strong{display:block;font-size:21px;color:var(--gold2);margin-top:1px}.timebox .platform-name{font-size:11px;font-weight:800;color:white}
+.progress-card{margin-top:13px;padding:16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,#1c1a15,#121212);box-shadow:var(--shadow)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.progress-card strong{font-size:14px}.progress-number{font-size:12px;color:var(--gold2);font-weight:800}.track{height:9px;background:#39352c;border-radius:20px;overflow:hidden;margin-top:10px}.track span{height:100%;display:block;width:0;background:linear-gradient(90deg,var(--red2),var(--gold));border-radius:20px;transition:width .35s}.progress-hint{font-size:11px;color:var(--muted);margin-top:8px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.nav button{border:1px solid var(--line);background:#171717;color:#c9c2b5;border-radius:13px;padding:11px 7px;font-size:12px;font-weight:800}.nav button.active{background:linear-gradient(135deg,#f7d45b,#d69d08);border-color:#f5d66b;color:#17120a;box-shadow:0 5px 18px #b7831c35}.section-title{display:flex;align-items:end;justify-content:space-between;margin:22px 2px 10px}.section-title h2{font-size:19px;margin:0}.section-title span{font-size:11px;color:var(--muted)}.intro{font-size:12px;color:var(--muted);margin:0 2px 12px}.day{margin:11px 0;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1b1a17,#121212);overflow:hidden;box-shadow:0 8px 20px #0004}.day summary{list-style:none;cursor:pointer;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}.day summary::-webkit-details-marker{display:none}.day-title{font-weight:850;font-size:14px}.day-date{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:2px}.status{font-size:10px;padding:5px 9px;border-radius:30px;background:#302a1b;color:#e6c75d;white-space:nowrap}.status.done{background:#153323;color:#75e0a0}.day-body{padding:0 14px 15px}.platform{border-top:1px solid #38332a;padding-top:13px;margin-top:10px}.platform h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}.platform h3.yt{color:#ff7777}.platform h3.tt{color:#f1f1f1}.dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.field label,.note label,.upload label{display:block;color:#bcb4a5;font-size:10px;margin:0 0 5px}.field input,.note textarea{width:100%;min-width:0;border:1px solid #494235;background:#0d0d0d;color:white;border-radius:10px;padding:10px 8px;outline:none}.field input:focus,.note textarea:focus{border-color:var(--gold)}.upload{margin-top:10px;padding:11px;border:1px dashed #665326;border-radius:13px;background:#17140e}.upload input{width:100%;font-size:11px;color:#cfc7b8}.preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.preview img{width:68px;height:82px;object-fit:cover;border-radius:8px;border:1px solid #68531f}.note{margin-top:12px}.note textarea{resize:vertical;min-height:58px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{border:0;border-radius:12px;padding:11px 14px;font-size:12px;font-weight:900;background:linear-gradient(135deg,#ffe071,#d9a600);color:#171208;box-shadow:0 5px 15px #d3a32124}.btn.secondary{background:#2b2924;color:#eee;border:1px solid #4a4335;box-shadow:none}.btn.danger{background:#451d1d;color:#ffcccc;border:1px solid #743030;box-shadow:none}.saved{font-size:11px;color:var(--green);align-self:center}.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sum-card{border:1px solid var(--line);background:linear-gradient(145deg,#211d13,#151515);border-radius:16px;padding:15px}.sum-card small{display:block;color:#c2b99f;font-size:11px}.sum-card strong{display:block;color:var(--gold2);font-size:25px;margin-top:4px}.summary-panel{border:1px solid var(--line);background:#151515;border-radius:18px;padding:15px;margin-top:13px}.summary-panel h3{font-size:15px;margin:0 0 12px}.barline{margin:10px 0}.barline-head{display:flex;justify-content:space-between;font-size:11px;color:#d7d0c4}.bar{height:7px;background:#36322b;border-radius:10px;margin-top:5px;overflow:hidden}.bar i{height:100%;display:block;background:linear-gradient(90deg,var(--red2),var(--gold));border-radius:10px}.empty{font-size:12px;color:var(--muted)}.foot{text-align:center;color:#817b70;font-size:10px;margin:23px 0 5px;letter-spacing:.04em}.hidden{display:none!important}.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#f1c744;color:#16120a;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:900;box-shadow:var(--shadow);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:440px){.fields{grid-template-columns:repeat(2,1fr)}.hero-content{padding:21px 17px 17px}.hero,.hero-content{min-height:315px}.hero-shade{background:linear-gradient(90deg,#090909ee 0%,#090909b5 65%,#09090945 100%),linear-gradient(0deg,#090909 0%,transparent 75%)}.nav button{font-size:11px}.day summary{padding:13px}}
+
+.platform-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.platform-tabs button{border:1px solid #51452c;background:#171717;color:#d5cdbd;border-radius:12px;padding:12px 8px;font-weight:900;font-size:12px}.platform-tabs button.active.yt{background:linear-gradient(135deg,#ff8a8a,#b92525);color:#1b0808;border-color:#ff9c9c}.platform-tabs button.active.tt{background:linear-gradient(135deg,#f7d45b,#d69d08);color:#17120a;border-color:#f5d66b}.platform{border-top:0;padding-top:0;margin-top:0}.platform h3{font-size:15px}.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field label{font-size:11px}.field input{font-size:16px;padding:13px 10px}.upload{margin-top:14px}.upload-help{font-size:10px;color:#b9ae98;margin:6px 0 9px}.preview-item{position:relative;width:76px}.preview-item img{width:76px;height:88px;display:block}.remove-photo{position:absolute;right:-6px;top:-7px;width:25px;height:25px;border:1px solid #ff8c8c;border-radius:50%;background:#8e1717;color:#fff;font-weight:900;line-height:1}.ocr-status{font-size:11px;color:#f3d56d;margin-top:8px;min-height:16px}.platform-empty{font-size:11px;color:#aaa49a;margin:0 0 10px}.day-tabs{position:sticky;top:0;z-index:5;background:#111;padding:4px 0 8px}.btn.small{padding:7px 10px;font-size:10px}.fields .field input{appearance:textfield}.fields .field input::-webkit-inner-spin-button{appearance:none}
+@media(max-width:440px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+</head>
+<body><main>
+<header class="topline"><div class="brand-mini"><img src="./tonyfulbo-192.png" alt="Escudo TONYFULBO"><span>TONYFULBO <span style="color:#fff">STUDIO</span></span></div><span class="live">● RETO ACTIVO</span></header>
+<section class="hero"><img class="hero-photo" src="./escudo-tonyfulbo.png" alt="Escudo TONYFULBO en el estadio"><div class="hero-shade"></div><div class="hero-content"><div class="eyebrow">CREATOR PERFORMANCE CENTER</div><h1>TONY<span>FULBO</span><br>TRACKER</h1><p>Tu cancha. Tus videos. Tus números. Registrá cada publicación y descubrí cuándo rendís mejor.</p><div class="period">🏆 DESAFÍO DE 7 DÍAS · 23–29 DIC 2026</div><div class="hero-stats"><div class="timebox"><span class="platform-name">▶ YouTube Shorts</span><strong>06:00</strong><small>1 publicación diaria</small></div><div class="timebox"><span class="platform-name">♪ TikTok</span><strong>10:30</strong><small>1 publicación diaria</small></div></div></div></section>
+<section class="progress-card"><div class="row"><strong>Tu progreso en el desafío</strong><span id="progressText" class="progress-number">0 de 7 días</span></div><div class="track"><span id="progressBar"></span></div><div class="progress-hint" id="progressHint">Cada día que registres estadísticas, avanzás un paso.</div></section>
+<nav class="nav" aria-label="Navegación"><button class="active" data-tab="registro">✍️ REGISTRAR</button><button data-tab="resumen">📊 ESTADÍSTICAS</button><button data-tab="ayuda">⚽ CÓMO USAR</button></nav>
+<section id="tab-registro"><div class="section-title"><h2>📅 Tu registro diario</h2><span>24 h · 72 h</span></div><p class="intro">Entrá a cada jornada y cambiá entre YouTube y TikTok. Al subir una captura, la app intentará leer las métricas automáticamente. Revisá los números antes de guardar.</p><div id="days"></div></section>
+<section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div></div></section>
+<section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. No borres los datos del sitio y exportá un respaldo.</p></div></section>
+<div class="foot">TONYFULBO TRACKER · HECHO PARA COMPETIR Y CRECER</div>
+</main><div class="toast" id="toast">Guardado correctamente ✓</div>
+<script>
+const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('records');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function getAll(){let db=await openDB();return new Promise((res,rej)=>{let r=db.transaction('records').objectStore('records').get('all');r.onsuccess=()=>res(r.result||{});r.onerror=()=>rej(r.error)})}
+async function putAll(){let db=await openDB();return new Promise((res,rej)=>{let tx=db.transaction('records','readwrite');tx.objectStore('records').put(data,'all');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+function fmt(n){return (Number(n)||0).toLocaleString('es-AR')}
+function dateLabel(i){let d=new Date(start);d.setDate(d.getDate()+i);return d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}
+function rec(i){return data[i]||{yt:{views:'',likes:'',comments:'',followers:'',retention:'',images:[]},tt:{views:'',likes:'',comments:'',followers:'',retention:'',images:[]},active:'yt',notes:''}}
+function ensure(i){let r=rec(i);for(let k of ['yt','tt']){r[k]??={views:'',likes:'',comments:'',followers:'',retention:'',images:[]};r[k].images??=[]}r.active??='yt';return r}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function field(i,k,f,label,val){return `<div class="field"><label>${label}</label><input type="number" min="0" inputmode="numeric" data-i="${i}" data-platform="${k}" data-field="${f}" value="${esc(val??'')}" placeholder="0"></div>`}
+function photoHTML(i,k,images){return `<div class="preview" id="prev-${i}-${k}">${(images||[]).map((src,j)=>`<div class="preview-item"><img src="${src}" alt="Captura ${j+1}" loading="lazy"><button class="remove-photo" type="button" title="Eliminar captura" aria-label="Eliminar captura" data-remove-photo="${i}" data-platform="${k}" data-index="${j}">×</button></div>`).join('')}</div>`}
+function platformHTML(i,k,name,time,v){return `<div class="platform"><h3 class="${k}"><span class="dot"></span>${name} · ${time}</h3><p class="platform-empty">Subí una captura y completaremos los datos que podamos reconocer.</p><div class="fields">${field(i,k,'views','▶ Reproducciones',v.views)}${field(i,k,'likes','♥ Me gusta',v.likes)}${field(i,k,'comments','▤ Comentarios',v.comments)}${field(i,k,'followers','＋ Nuevos seguidores',v.followers)}${`<div class="field"><label>◷ Retención promedio (%)</label><input type="number" min="0" max="100" step="0.1" inputmode="decimal" data-i="${i}" data-platform="${k}" data-field="retention" value="${esc(v.retention??'')}" placeholder="Sin dato"></div>`}</div><div class="upload"><label>📷 Capturas de ${name}</label><div class="upload-help">Podés seleccionar varias. Tocá × en una foto para eliminarla si te equivocás.</div><input type="file" accept="image/*" multiple data-upload="${i}" data-platform="${k}">${photoHTML(i,k,v.images)}<div class="ocr-status" id="ocr-${i}-${k}"></div></div></div>`}
+function render(){daysEl.innerHTML='';for(let i=0;i<7;i++){let r=ensure(i),complete=(r.yt.views!==''||r.tt.views!==''||r.yt.images.length||r.tt.images.length),k=r.active,el=document.createElement('details');el.className='day';el.open=i===0;el.innerHTML=`<summary><span><span class="day-title">JORNADA ${String(i+1).padStart(2,'0')} <span class="day-date">${dateLabel(i)}</span></span></span><span class="status ${complete?'done':''}">${complete?'REGISTRADA ✓':'PENDIENTE'}</span></summary><div class="day-body"><div class="platform-tabs"><button type="button" class="${k==='yt'?'active yt':''}" data-switch="yt" data-day="${i}">▶ YouTube</button><button type="button" class="${k==='tt'?'active tt':''}" data-switch="tt" data-day="${i}">♪ TikTok</button></div><div id="panel-${i}">${k==='yt'?platformHTML(i,'yt','YouTube Shorts','06:00',r.yt):platformHTML(i,'tt','TikTok','10:30',r.tt)}</div><div class="note"><label>📝 Notas · ¿Cuándo empezó a subir? ¿Qué pasó?</label><textarea rows="2" data-i="${i}" data-field="notes" placeholder="Ej.: empezó a despegar a las 7:30...">${esc(r.notes||'')}</textarea></div><div class="actions"><button class="btn" data-save="${i}">GUARDAR JORNADA ${i+1} ✓</button><span class="saved" id="saved${i}"></span></div></div>`;daysEl.appendChild(el)}updateSummary()}
+function updateSummary(){let count=0,sy=0,st=0,likes=0,followers=0;for(let i=0;i<7;i++){let r=ensure(i);if(r.yt.views!==''||r.tt.views!==''||r.yt.images.length||r.tt.images.length)count++;sy+=Number(r.yt.views)||0;st+=Number(r.tt.views)||0;likes+=(Number(r.yt.likes)||0)+(Number(r.tt.likes)||0);followers+=(Number(r.yt.followers)||0)+(Number(r.tt.followers)||0)}document.getElementById('progressText').textContent=count+' de 7 días';document.getElementById('progressBar').style.width=(count/7*100)+'%';document.getElementById('progressHint').textContent=count===7?'¡Desafío completo! Ya podés revisar tus resultados.':`Te ${count===1?'falta':'faltan'} ${7-count} jornadas para completar el desafío.`;document.getElementById('sumY').textContent=fmt(sy);document.getElementById('sumT').textContent=fmt(st);document.getElementById('sumLikes').textContent=fmt(likes);document.getElementById('sumFollowers').textContent=fmt(followers);let max=Math.max(sy,st,1);document.getElementById('barY').style.width=(sy/max*100)+'%';document.getElementById('barT').style.width=(st/max*100)+'%';document.getElementById('labelY').textContent=fmt(sy);document.getElementById('labelT').textContent=fmt(st);for(const [k,id] of [['yt','avgRetentionY'],['tt','avgRetentionT']]){let vals=[];for(let i=0;i<7;i++){let v=ensure(i)[k].retention;if(v!==''&&v!==undefined&&Number.isFinite(Number(v)))vals.push(Number(v))}document.getElementById(id).textContent=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+'%':'—'}}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+async function fileData(file){return new Promise((resolve,reject)=>{let rd=new FileReader();rd.onload=()=>resolve(rd.result);rd.onerror=reject;rd.readAsDataURL(file)})}
+function cleanNum(s){
+ let x=String(s||'').replace(/\s/g,'').replace(/[^0-9.,kKmM]/g,'').toLowerCase();
+ if(!x)return null;
+ let mult=1;
+ if(x.endsWith('k')){mult=1000;x=x.slice(0,-1)}
+ if(x.endsWith('m')){mult=1000000;x=x.slice(0,-1)}
+ if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x))x=x.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x))x=x.replace(/,/g,'');
+ else x=x.replace(',','.');
+ const n=parseFloat(x);
+ return Number.isFinite(n)?Math.round(n*mult):null;
+}
+function extractMetrics(raw){
+ const source=String(raw||'');
+ const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
+ const out={};
+ function region(name){
+  const marker='__'+name+'__',start=source.indexOf(marker);
+  if(start<0)return '';
+  const tail=source.slice(start+marker.length);
+  const next=tail.search(/__[A-Z_]+__/);
+  return (next<0?tail:tail.slice(0,next)).trim();
+ }
+ function numbers(s){
+  return [...String(s||'').matchAll(/[0-9][0-9.,]*\s*[kKmM]?/g)]
+   .map(m=>cleanNum(m[0])).filter(v=>v!==null);
+ }
+ // Each number is read from a crop containing only one metric, not from a
+ // mixed row where icons can be mistaken for digits.
+ const dedicatedViews=numbers(region('VIEWS_VALUE'));
+ const summaryViews=numbers(region('SUMMARY_VIEWS'));
+ const summaryLikes=numbers(region('SUMMARY_LIKES'));
+ const summaryComments=numbers(region('SUMMARY_COMMENTS'));
+ if(dedicatedViews.length)out.views=String(dedicatedViews[dedicatedViews.length-1]);
+ else if(summaryViews.length)out.views=String(summaryViews[0]);
+ if(summaryLikes.length)out.likes=String(summaryLikes[0]);
+ if(summaryComments.length)out.comments=String(summaryComments[0]);
+
+ function valueNearLabel(labelRe,excludeRe){
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   if(excludeRe&&excludeRe.test(line))continue;
+   if(labelRe.test(line)){
+    const after=line.replace(labelRe,' ');
+    let m=after.match(/([0-9][0-9.,]*\s*[kKmM]?)/);
+    if(!m){
+     for(let j=i+1;j<=Math.min(i+2,lines.length-1)&&!m;j++)
+      m=lines[j].match(/^\s*([0-9][0-9.,]*\s*[kKmM]?)\s*$/);
+    }
+    if(m){const n=cleanNum(m[1]);if(n!==null)return String(n)}
+   }
+  }
+  return undefined;
+ }
+ // Never treat "Clasificación por vistas: 2 de 10" as the views metric.
+ if(out.views===undefined)
+  out.views=valueNearLabel(/(?:^|[>.:]\s*)(?:vistas|views)\b/i,/clasificaci[oó]n\s+por\s+vistas/i);
+ if(out.likes===undefined)
+  out.likes=valueNearLabel(/(?:cantidad\s+de\s*)?(?:me\s+gusta|likes|me\s+encanta)\b/i);
+ if(out.comments===undefined)
+  out.comments=valueNearLabel(/(?:comentarios|comments)\b/i);
+ out.followers=valueNearLabel(/(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|followers\s+gained|new\s+followers|new\s+subscribers)\b/i);
+ const retentionLabels=/(?:porcentaje promedio de reproducci[oó]n|porcentaje medio de reproducci[oó]n|average percentage viewed|average percentage watched)/i;
+ for(let i=0;i<lines.length;i++)if(retentionLabels.test(lines[i])){
+  const candidate=[lines[i],lines[i+1]||'',lines[i+2]||''].join(' ');
+  const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
+  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
+ }
+ for(const key of Object.keys(out))if(out[key]===undefined)delete out[key];
+ return out;
+}
+let heicConverterPromise=null;
+async function loadHeicConverter(){
+ if(window.heic2any)return window.heic2any;
+ if(!heicConverterPromise){
+  heicConverterPromise=new Promise((resolve,reject)=>{
+   const s=document.createElement('script');
+   s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+   s.onload=()=>window.heic2any?resolve(window.heic2any):reject(new Error('No se pudo iniciar el conversor HEIC.'));
+   s.onerror=()=>reject(new Error('No se pudo descargar el conversor HEIC. Revisá la conexión.'));
+   document.head.appendChild(s);
+  }).catch(e=>{heicConverterPromise=null;throw e});
+ }
+ return await heicConverterPromise;
+}
+async function normalizeImageFile(file){
+ const name=String(file.name||'imagen').toLowerCase();
+ const type=String(file.type||'').toLowerCase();
+ const looksHeic=/\.(heic|heif)$/i.test(name)||type.includes('heic')||type.includes('heif');
+ if(looksHeic){
+  const convert=await loadHeicConverter();
+  const converted=await convert({blob:file,toType:'image/jpeg',quality:.94});
+  return Array.isArray(converted)?converted[0]:converted;
+ }
+ return file;
+}
+function readBlobAsDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result||''));
+  reader.onerror=()=>reject(new Error('FileReader no pudo leer el archivo seleccionado.'));
+  reader.onabort=()=>reject(new Error('Se interrumpió la lectura del archivo.'));
+  reader.readAsDataURL(blob);
+ });
+}
+function loadImageFromURL(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error('El navegador rechazó la imagen al decodificarla.'));
+  img.decoding='async';
+  img.src=url;
+ });
+}
+async function loadImageSource(blob){
+ // First use the browser bitmap decoder.
+ if('createImageBitmap' in window){
+  try{return {source:await createImageBitmap(blob),cleanup:()=>{}}}catch(e){}
+ }
+ // FileReader data URL is a separate decoding path from blob/object URLs.
+ try{
+  const dataURL=await readBlobAsDataURL(blob);
+  const img=await loadImageFromURL(dataURL);
+  return {source:img,cleanup:()=>{}};
+ }catch(dataError){}
+ // Last fallback: keep the object URL alive until the canvas draw is complete.
+ const objectURL=URL.createObjectURL(blob);
+ try{
+  const img=await loadImageFromURL(objectURL);
+  return {source:img,cleanup:()=>URL.revokeObjectURL(objectURL)};
+ }catch(err){
+  URL.revokeObjectURL(objectURL);
+  throw new Error('Fallaron los decodificadores del navegador para '+(blob.type||'archivo sin MIME')+'. Probá abrir y volver a guardar la imagen como JPG o PNG.');
+ }
+}
+async function preprocessImage(originalFile){
+ let file=await normalizeImageFile(originalFile);
+ let loaded=null;
+ try{
+  loaded=await loadImageSource(file);
+  const source=loaded.source;
+  const sw=source.width||source.naturalWidth,sh=source.height||source.naturalHeight;
+  if(!sw||!sh)throw new Error('La imagen se abrió, pero no tiene dimensiones válidas.');
+  const scale=Math.min(2,2400/sw,2400/sh);
+  const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!ctx)throw new Error('No se pudo preparar el lienzo de imagen en este navegador.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(source,0,0,w,h);
+  const im=ctx.getImageData(0,0,w,h);
+  for(let i=0;i<im.data.length;i+=4){
+   const g=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;
+   const v=Math.max(0,Math.min(255,(g-105)*1.55+128));
+   im.data[i]=im.data[i+1]=im.data[i+2]=v;
+  }
+  ctx.putImageData(im,0,0);
+  return canvas;
+ }catch(err){
+  const detail='Archivo: '+(originalFile.name||'sin nombre')+' · tipo: '+(originalFile.type||'desconocido')+' · tamaño: '+Math.round((originalFile.size||0)/1024)+' KB. ';
+  throw new Error(detail+(err&&err.message?err.message:'No se pudo preparar la imagen.'));
+ }finally{
+  if(loaded&&loaded.cleanup)loaded.cleanup();
+  if(loaded&&loaded.source&&typeof loaded.source.close==='function')loaded.source.close();
+ }
+}
+let ocrWorkerPromise=null;
+async function getOCRWorker(status){
+ if(!window.Tesseract||typeof Tesseract.createWorker!=='function')throw new Error('No se pudo cargar Tesseract.js desde el CDN. Revisá la conexión o el bloqueador de contenido.');
+ if(!ocrWorkerPromise){
+  ocrWorkerPromise=(async()=>{
+   const worker=await Tesseract.createWorker('spa+eng',1,{
+    workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core.wasm.js',
+    langPath:'https://tessdata.projectnaptha.com/4.0.0',
+    logger:m=>{if(status&&m.status){let pct=typeof m.progress==='number'?' '+Math.round(m.progress*100)+'%':'';status.textContent='Preparando lector: '+m.status+pct+'…'}}
+   });
+   return worker;
+  })().catch(err=>{ocrWorkerPromise=null;throw err});
+ }
+ return await ocrWorkerPromise;
+}
+async function readOCR(file,status){
+ const canvas=await preprocessImage(file);
+ const worker=await getOCRWorker(status);
+ async function recognize(source,psm='7'){
+  await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
+  const result=await worker.recognize(source);
+  return result.data.text||'';
+ }
+ const full=await recognize(canvas,'11');
+ const w=canvas.width,h=canvas.height;
+ function crop(x1,y1,x2,y2){
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*(x2-x1)));
+  c.height=Math.max(1,Math.round(h*(y2-y1)));
+  const ctx=c.getContext('2d');
+  ctx.drawImage(canvas,Math.round(w*x1),Math.round(h*y1),c.width,c.height,0,0,c.width,c.height);
+  return c;
+ }
+ // Coordinates are calibrated to the supplied 1142x1292 YouTube Studio
+ // screenshot. Separate number-only crops prevent icon OCR from shifting
+ // values between views, likes and comments.
+ const summaryViews=await recognize(crop(.135,.325,.255,.375));
+ const summaryLikes=await recognize(crop(.355,.325,.425,.375));
+ const summaryComments=await recognize(crop(.535,.325,.575,.375));
+ // Dedicated "Vistas" value row, below "Clasificación por vistas".
+ const viewsValue=await recognize(crop(.725,.525,.835,.585));
+ return full+
+  '\\n__SUMMARY_VIEWS__\\n'+summaryViews+
+  '\\n__SUMMARY_LIKES__\\n'+summaryLikes+
+  '\\n__SUMMARY_COMMENTS__\\n'+summaryComments+
+  '\\n__VIEWS_VALUE__\\n'+viewsValue;
+}
+async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;status.textContent='Guardando captura…';r[k].images.push(await fileData(file));await putAll();status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await putAll();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}
+ data[i]=r;await putAll();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
+daysEl.addEventListener('change',async e=>{let t=e.target;if(t.dataset.upload!==undefined){let i=Number(t.dataset.upload),k=t.dataset.platform,files=[...t.files];if(files.length)await processUpload(i,k,files);t.value=''}});
+daysEl.addEventListener('input',e=>{let t=e.target;if(t.dataset.i!==undefined){let i=Number(t.dataset.i),r=ensure(i);if(t.dataset.platform)r[t.dataset.platform][t.dataset.field]=t.value;else r[t.dataset.field]=t.value;data[i]=r}});
+daysEl.addEventListener('click',async e=>{let sw=e.target.closest('[data-switch]');if(sw){let i=Number(sw.dataset.day),r=ensure(i);r.active=sw.dataset.switch;data[i]=r;await putAll();render();let card=daysEl.querySelectorAll('.day')[i];card.open=true;return}let rm=e.target.closest('[data-remove-photo]');if(rm){let i=Number(rm.dataset.removePhoto),k=rm.dataset.platform,j=Number(rm.dataset.index),r=ensure(i);if(confirm('¿Eliminar esta captura?')){r[k].images.splice(j,1);data[i]=r;await putAll();render();daysEl.querySelectorAll('.day')[i].open=true;toast('Captura eliminada ✓')}return}let save=e.target.closest('[data-save]');if(save){let i=Number(save.dataset.save);await putAll();document.getElementById('saved'+i).textContent='Guardado ✓';updateSummary();toast('Jornada guardada ✓')}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['registro','resumen','ayuda'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('hidden',id!==b.dataset.tab));window.scrollTo({top:0,behavior:'smooth'})}));
+document.getElementById('export').onclick=async()=>{await putAll();let blob=new Blob([JSON.stringify({app:'TONYFULBO',period:'23-29 diciembre 2026',data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tonyfulbo-respaldo.json';a.click();URL.revokeObjectURL(a.href);toast('Respaldo exportado ✓')};
+document.getElementById('share').onclick=async()=>{await putAll();let lines=['TONYFULBO · RESULTADOS DE 7 DÍAS'];for(let i=0;i<7;i++){let r=ensure(i);lines.push(`Día ${i+1}: YouTube ${fmt(r.yt.views)} vistas · TikTok ${fmt(r.tt.views)} vistas`)}let txt=lines.join('\n');if(navigator.share)navigator.share({title:'TONYFULBO resultados',text:txt});else if(navigator.clipboard){navigator.clipboard.writeText(txt);toast('Resumen copiado ✓')}};
+document.getElementById('clear').onclick=async()=>{if(confirm('¿Seguro que querés borrar todos los datos y capturas? Esta acción no se puede deshacer.')){data={};await putAll();render();toast('Datos borrados')}};
+(async()=>{try{data=await getAll();for(let i=0;i<7;i++)ensure(i);render()}catch(e){daysEl.innerHTML='<p class="empty">No se pudo abrir el almacenamiento local. Probá recargar la aplicación.</p>'}})();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
