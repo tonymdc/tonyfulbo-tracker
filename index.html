@@ -68,16 +68,18 @@ function extractMetrics(raw){
  const source=String(raw||'');
  const lines=source.split(/\r?\n/).map(s=>s.replace(/[|]/g,'I').replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
- // No tomar el número del encabezado "Clasificación por vistas" ni del paginado.
+ function nearPagination(chunk,idx,len){return /\b(?:de|of)\s*\d/i.test(chunk.slice(idx,idx+len))}
  function afterPor(line,idx){return /por\s*$/i.test(line.slice(0,idx||0))}
+ const TOKEN=/(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])/g;
  function windowNumber(i,endIdx,preferPlain){
   function parse(chunk){
-   const re=/([0-9][0-9.,]*\s*[kKmMxX]?)/g;let m,plain=null,scaled=null;
-   while((m=re.exec(chunk))){
-    const token=m[1].trim();
-    if(/^\s*%/.test(chunk.slice(m.index+m[1].length)))continue; // es retención
+   let m,plain=null,scaled=null;TOKEN.lastIndex=0;
+   while((m=TOKEN.exec(chunk))){
+    const token=(m[1]+(m[2]||'')).trim();
+    if(/^\s*%/.test(chunk.slice(m.index+m[0].length)))continue; // es retención
+    if(nearPagination(chunk,m.index,m[0].length))continue; // paginado "2 de 10"
     const n=cleanNum(token);if(n===null)continue;
-    if(/[kKmMxX]$/.test(token)){if(scaled===null)scaled=String(n)}else if(plain===null){plain=String(n)}
+    if(m[2]){if(scaled===null)scaled=String(n)}else if(plain===null){plain=String(n)}
    }
    return {plain,scaled};
   }
@@ -97,6 +99,26 @@ function extractMetrics(raw){
  out.likes=firstNumber(/(?:cantidad\s+de\s*)?(?:me\s+gusta|me\s+encanta|me\s+gustan|likes|like|corazones|hearts)\b/i,true);
  out.comments=firstNumber(/(?:comentarios|comments|commentarios|comentalos)\b/i,true);
  out.followers=firstNumber(/(?:nuevos\s+seguidores|seguidores\s+nuevos|seguidores|nuevos\s+suscriptores|suscriptores\s+ganados|suscriptores|followers\s+gained|new\s+followers|new\s+subscribers|followers)\b/i,true);
+ // Fila de contadores del video (gráfico de vistas, corazón, comentarios):
+ // corrige cuando la sección de etiquetas pierde un punto decimal o lee el paginado.
+ function iconRow(){
+  const re=/(\d[0-9.,]*)(\s*[kKmMxX])?(?:[^\d%]{0,8}?)(\d{1,5})(?!\d)(?:[^\d%]{0,8}?)(\d{1,5})(?!\d)/g;
+  for(const t of lines){
+   let m;re.lastIndex=0;
+   while((m=re.exec(t))){
+    if(/^\s*%/.test(t.slice(m.index+(m[1]+(m[2]||'')).length,m.index+(m[1]+(m[2]||'')).length+3)))continue;
+    if(nearPagination(t,m.index,m[0].length))continue;
+    const v=cleanNum(m[1]+(m[2]||'')),l=cleanNum(m[3]),c=cleanNum(m[4]);
+    if(v===null||l===null||c===null||v<=0||l<0||c<0||l>v||c>v)continue;
+    return {views:String(v),likes:String(l),comments:String(c)};
+   }
+  }
+  return {};
+ }
+ const row=iconRow();
+ if(row.views!==undefined)out.views=row.views;
+ if(row.likes!==undefined)out.likes=row.likes;
+ if(row.comments!==undefined)out.comments=row.comments;
  const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched|retensi[oó]n\s+promedio)/i;
  for(let i=0;i<lines.length;i++){
   const idx=lines[i].search(retentionLabels);
