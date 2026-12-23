@@ -111,13 +111,11 @@ function extractMetrics(raw){
  if(out.comments===undefined)
   out.comments=valueNearLabel(/(?:comentarios|comments)\b/i);
  out.followers=valueNearLabel(/(?:nuevos\s+seguidores|seguidores\s+nuevos|nuevos\s+suscriptores|suscriptores\s+ganados|followers\s+gained|new\s+followers|new\s+subscribers)\b/i);
- // Retention OCR can arrive as one long line, with the label truncated
- // by Tesseract. Search only near the YouTube Studio retention label.
- const retentionLabel=/(?:porcentaje\s+promedio\s+de\s+reproducci|porcentaje\s+medio\s+de\s+reproducci|average\s+percentage\s+viewed|average\s+percentage\s+watched)/i;
- const retentionMatch=source.match(new RegExp(retentionLabel.source+'[\\s\\S]{0,180}?([0-9]{1,3}(?:[.,][0-9]+)?)\\s*%','i'));
- if(retentionMatch){
-  const n=Number(retentionMatch[1].replace(',','.'));
-  if(Number.isFinite(n)&&n>=0&&n<=100)out.retention=String(n);
+ const retentionLabels=/(?:porcentaje promedio de reproducci[oó]n|porcentaje medio de reproducci[oó]n|average percentage viewed|average percentage watched)/i;
+ for(let i=0;i<lines.length;i++)if(retentionLabels.test(lines[i])){
+  const candidate=[lines[i],lines[i+1]||'',lines[i+2]||''].join(' ');
+  const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
+  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
  }
  for(const key of Object.keys(out))if(out[key]===undefined)delete out[key];
  return out;
