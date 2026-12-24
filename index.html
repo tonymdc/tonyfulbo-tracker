@@ -31,14 +31,17 @@
 <section id="tab-resumen" class="hidden"><div class="section-title"><h2>📊 Rendimiento total</h2><span>Acumulado del reto</span></div><div class="summary-grid"><div class="sum-card"><small>▶ Vistas en YouTube</small><strong id="sumY">0</strong></div><div class="sum-card"><small>♪ Vistas en TikTok</small><strong id="sumT">0</strong></div><div class="sum-card"><small>♥ Me gusta totales</small><strong id="sumLikes">0</strong></div><div class="sum-card"><small>＋ Seguidores nuevos</small><strong id="sumFollowers">0</strong></div></div><div class="summary-panel"><h3>📈 Crecimiento desde el inicio</h3><div class="barline"><div class="barline-head"><span><span id="chanNameY">▶ YouTube</span>: <b id="startY">—</b> iniciales · <b id="newY">0</b> nuevos</span><b id="estY">—</b></div></div><div class="barline"><div class="barline-head"><span><span id="chanNameT">♪ TikTok</span>: <b id="startT">—</b> iniciales · <b id="newT">0</b> nuevos</span><b id="estT">—</b></div></div><p class="empty">El estimado suma los suscriptores/seguidores nuevos cargados en cada jornada.</p></div><div class="summary-panel"><h3>Retención promedio de reproducción</h3><p class="empty">Se registra el porcentaje de cada captura cuando YouTube lo muestra. En TikTok se completa si aparece en la captura.</p><div class="barline"><div class="barline-head"><span>Promedio YouTube</span><b id="avgRetentionY">—</b></div></div><div class="barline"><div class="barline-head"><span>Promedio TikTok</span><b id="avgRetentionT">—</b></div></div></div><div class="summary-panel"><h3>Comparación de reproducciones</h3><div class="barline"><div class="barline-head"><span>YouTube Shorts</span><b id="labelY">0</b></div><div class="bar"><i id="barY" style="width:0%"></i></div></div><div class="barline"><div class="barline-head"><span>TikTok</span><b id="labelT">0</b></div><div class="bar"><i id="barT" style="width:0%"></i></div></div><p class="empty">La comparación se actualiza cada vez que guardás un día.</p></div><div class="summary-panel"><h3>Herramientas del desafío</h3><p class="empty">Guardá una copia de seguridad para conservar los datos y las capturas.</p><div class="actions"><button class="btn" id="export">⬇ Exportar respaldo</button><button class="btn secondary" id="importBtn">📂 Importar respaldo</button><button class="btn secondary" id="share">Compartir resumen</button><button class="btn danger" id="clear">Borrar todos los datos</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden"></div></section>
 <section id="tab-ayuda" class="hidden"><div class="section-title"><h2>⚽ Cómo jugar este desafío</h2></div><div class="summary-panel"><h3>1. Publicá en tus horarios</h3><p class="empty">YouTube Shorts: 06:00 · TikTok: 10:30 · Un video diario en cada plataforma.</p><h3>2. Registrá tus estadísticas</h3><p class="empty">Entrá a la pestaña YouTube o TikTok de cada jornada y subí una captura. La app intentará reconocer vistas, me gusta, comentarios, seguidores y porcentaje promedio de reproducción automáticamente. Revisá los números y corregí cualquier error.</p><h3>3. Volvé a las 24 y 72 horas</h3><p class="empty">Actualizá los números del mismo día para observar cómo evoluciona cada publicación.</p><h3>4. Al terminar los 7 días</h3><p class="empty">Exportá el respaldo y compartime las capturas o el archivo. Vamos a comparar horarios y rendimiento.</p></div><div class="summary-panel"><h3>🔒 Tus datos</h3><p class="empty">La información y las imágenes se guardan en este navegador. El reconocimiento de texto usa Tesseract.js y necesita conexión a internet para cargar el motor. Las capturas se procesan en el dispositivo y no se envían a YouTube ni TikTok. Con la cuenta gratuita de la pestaña ADMIN → Cuenta en la nube solo se suben los números y los datos básicos del canal; las capturas, la portada y el PIN local no salen del dispositivo. No borres los datos del sitio y exportá un respaldo.</p></div></section>
 <section id="tab-admin" class="hidden"><div class="section-title"><h2>⚙️ Panel de administrador</h2><span>En este dispositivo</span></div><div class="summary-panel"><h3>☁️ Cuenta gratuita en la nube</h3><p class="empty">Sincroniza solo los números y los datos del canal con Firebase. Las capturas, la imagen de portada y el PIN local no se suben.</p><div class="admin-grid"><label>Correo electrónico<input type="email" id="fbEmail" autocomplete="email" inputmode="email" placeholder="tucanal@gmail.com"></label><label>Contraseña (mínimo 6 caracteres)<input type="password" id="fbPass" autocomplete="current-password" inputmode="numeric" placeholder="••••••"></label></div><div class="actions"><button class="btn" id="fbLogin">Ingresar</button><button class="btn secondary" id="fbRegister">Crear cuenta</button><button class="btn secondary" id="fbSync">Sincronizar números</button><button class="btn danger" id="fbLogout">Salir</button></div><p class="cloud-status" id="fbStatus">Sin cuenta conectada. Los datos siguen guardados en este dispositivo.</p></div><div id="adminLock" class="summary-panel lock-box hidden"><h3>Acceso con PIN</h3><p class="empty">Configuraste un PIN local. Ingresalo para editar la portada.</p><div class="admin-grid"><label>PIN<input type="password" id="adminUnlockPin" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></label></div><div class="actions"><button class="btn" id="adminUnlock">Entrar</button></div></div><div id="adminBody" class="hidden"><div class="summary-panel"><h3>🖼️ Portada de inicio</h3><div class="admin-grid"><label>Línea principal<input data-set="title1" placeholder="TONY"></label><label>Línea dorada<input data-set="title2" placeholder="FULBO"></label><label>Línea final<input data-set="title3" placeholder="TRACKER"></label><label>Subtítulo<textarea data-set="tag" rows="2" placeholder="Tu cancha. Tus videos. Tus números."></textarea></label></div><label class="upload-file">Imagen de fondo/logo<input type="file" id="adminHeroImage" accept="image/*"></label><div class="actions"><button class="btn secondary" id="adminResetImage">Restablecer escudo original</button></div></div><div class="summary-panel"><h3>🔐 PIN local del panel</h3><p class="empty">Es un bloqueo del dispositivo, no una cuenta con servidor: no protege si alguien abre el navegador. Dejalo vacío para desactivarlo.</p><div class="admin-grid"><label>Nuevo PIN (4 a 6 dígitos)<input type="password" id="adminPin" inputmode="numeric" maxlength="6" placeholder="Sin PIN"></label></div><div class="actions"><button class="btn" id="adminSavePin">Guardar PIN</button><button class="btn danger" id="adminClearPin">Quitar PIN</button></div></div></div></section>
-<div class="foot">TONYFULBO TRACKER v1.0.6 · HECHO PARA COMPETIR Y CRECER</div>
+<div class="foot">TONYFULBO TRACKER v1.0.7 · HECHO PARA COMPETIR Y CRECER</div>
 </main><div class="toast" id="toast">Guardado correctamente ✓</div>
 <script>
-const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={};
+const start=new Date(2026,11,23),daysEl=document.getElementById('days'),DB='tonyfulbo-tracker-v1';let data={},currentAccountUid=localStorage.getItem('tonyfulbo-current-uid')||null;
 function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('records');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-async function getAll(){let db=await openDB();return new Promise((res,rej)=>{let r=db.transaction('records').objectStore('records').get('all');r.onsuccess=()=>res(r.result||{});r.onerror=()=>rej(r.error)})}
-async function putAll(){let db=await openDB();return new Promise((res,rej)=>{let tx=db.transaction('records','readwrite');tx.objectStore('records').put(data,'all');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
-async function safeSave(){try{await putAll()}catch(e){console.warn('TONYFULBO: no se pudo guardar.',e);toast('No se pudo guardar en este dispositivo. Liberá espacio o exportá un respaldo.')}}
+async function getAll(key='all'){let db=await openDB();return new Promise((res,rej)=>{let r=db.transaction('records').objectStore('records').get(key);r.onsuccess=()=>res(r.result||{});r.onerror=()=>rej(r.error)})}
+async function putKey(key,obj){let db=await openDB();return new Promise((res,rej)=>{let tx=db.transaction('records','readwrite');tx.objectStore('records').put(obj,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function putAll(){await putKey('all',data)}
+async function getAccountData(uid){return getAll('account:'+uid)}
+async function putAccountData(uid,obj){return putKey('account:'+uid,obj)}
+async function safeSave(){try{await putAll();if(currentAccountUid)await putAccountData(currentAccountUid,data)}catch(e){console.warn('TONYFULBO: no se pudo guardar.',e);toast('No se pudo guardar en este dispositivo. Liberá espacio o exportá un respaldo.')}}
 function fmt(n){return (Number(n)||0).toLocaleString('es-AR')}
 function dateLabel(i){let d=new Date(start);d.setDate(d.getDate()+i);return d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}
 function rec(i){return data[i]||{yt:{views:'',likes:'',comments:'',followers:'',shares:'',saves:'',retention:'',images:[]},tt:{views:'',likes:'',comments:'',followers:'',shares:'',saves:'',retention:'',images:[]},active:'yt',notes:''}}
@@ -61,11 +64,14 @@ function cloudNum(v){const n=Number(v);return (v===''||v===null||v===undefined||
 function cloudMetric(r,k){const out={};for(const f of ['views','likes','comments','followers','shares','saves','retention'])out[f]=cloudNum(r&&r[k]&&r[k][f]);return out}
 function cloudDay(i){const r=ensure(i);return {yt:cloudMetric(r,'yt'),tt:cloudMetric(r,'tt')}}
 function cloudConfigPayload(){const s=data.settings||{},m=data.meta||{};return {settings:{title1:s.title1||'',title2:s.title2||'',title3:s.title3||'',tag:s.tag||''},meta:{ytSubs:m.ytSubs??'',ttFollowers:m.ttFollowers??'',ytName:m.ytName||'',ytUrl:m.ytUrl||'',ttName:m.ttName||'',ttUrl:m.ttUrl||''}}}
-function applyCloudPayload(p){if(!p||typeof p!=='object')return;if(p.meta&&typeof p.meta==='object')data.meta=Object.assign(data.meta||{},p.meta);if(p.settings&&typeof p.settings==='object'){const keep={pinHash:(data.settings&&data.settings.pinHash)||'',pinSalt:(data.settings&&data.settings.pinSalt)||'',heroImage:(data.settings&&data.settings.heroImage)||''};data.settings=Object.assign(data.settings||{},p.settings,keep)}if(Array.isArray(p.days))for(const d of p.days){const i=Number(d&&d.dayIndex);if(!Number.isInteger(i)||i<0||i>6)continue;const r=ensure(i);for(const k of ['yt','tt']){if(!d[k]||typeof d[k]!=='object')continue;for(const f of ['views','likes','comments','followers','shares','saves','retention'])if(d[k][f]!==null&&d[k][f]!==undefined&&d[k][f]!=='')r[k][f]=String(d[k][f])}data[i]=r}}
+function applyCloudPayload(p,replace=false){if(!p||typeof p!=='object')return;const oldDays={};if(replace){for(let i=0;i<7;i++)oldDays[i]=data[i]}const keep=replace?{pinHash:(data.settings&&data.settings.pinHash)||'',pinSalt:(data.settings&&data.settings.pinSalt)||'',heroImage:(data.settings&&data.settings.heroImage)||''}:{};if(replace)data={};data.meta=Object.assign(data.meta||{},p.meta&&typeof p.meta==='object'?p.meta:{});data.settings=Object.assign(data.settings||{},p.settings&&typeof p.settings==='object'?p.settings:{},keep);if(Array.isArray(p.days))for(const d of p.days){const i=Number(d&&d.dayIndex);if(!Number.isInteger(i)||i<0||i>6)continue;const old=oldDays[i]||{},r=ensure(i);for(const k of ['yt','tt']){if(!d[k]||typeof d[k]!=='object')continue;for(const f of ['views','likes','comments','followers','shares','saves','retention'])if(d[k][f]!==null&&d[k][f]!==undefined&&d[k][f]!=='')r[k][f]=String(d[k][f])}r.images=Array.isArray(old.images)?old.images:[];r.notes=old.notes||'';r.active=old.active||'yt';data[i]=r}}
 function refreshAfterCloud(){for(let i=0;i<7;i++)ensure(i);render();applySettings();renderAdminLock();updateSummary()}
+function cloudHasData(p){return Boolean(p&&((Array.isArray(p.days)&&p.days.length>0)||(p.meta&&Object.keys(p.meta).length>0)||(p.settings&&Object.keys(p.settings).length>0)))}
+async function activateAccount(uid,payload){const prev=currentAccountUid;if(prev&&prev!==uid){try{await putAccountData(prev,data)}catch(e){console.warn('TONYFULBO: no se guardó la cuenta anterior.',e)}}else if(!prev){try{await putAccountData('legacy-local',data)}catch(e){}}let snapshot=null;try{snapshot=await getAccountData(uid)}catch(e){console.warn('TONYFULBO: no hay copia local de esta cuenta.',e)}const hasCloud=cloudHasData(payload);data=snapshot||{};applyCloudPayload(payload,Boolean(snapshot&&hasCloud)||(!snapshot&&hasCloud));for(let i=0;i<7;i++)ensure(i);currentAccountUid=uid;localStorage.setItem('tonyfulbo-current-uid',uid);try{await putAccountData(uid,data);await putAll()}catch(e){console.warn('TONYFULBO: no se pudo guardar la cuenta local.',e)}refreshAfterCloud()}
+async function beforeLogout(){if(currentAccountUid){try{await putAccountData(currentAccountUid,data)}catch(e){}}currentAccountUid=null;localStorage.removeItem('tonyfulbo-current-uid');data={};for(let i=0;i<7;i++)ensure(i);try{await putAll()}catch(e){}refreshAfterCloud()}
 function fbSetStatus(msg,kind){[['fbStatus','cloud-status'],['gateStatus','gate-status']].forEach(([id,base])=>{const el=document.getElementById(id);if(!el)return;el.textContent=msg;el.className=base+(kind?' '+kind:'')})}
 function setAuthGate(open,email){const gate=document.getElementById('authGate');document.body.classList.toggle('gate-on',open);if(gate)gate.classList.toggle('hidden',!open);if(open){fbSetStatus(email?'Conectado: '+email:'Ingresá con tu cuenta o creá una nueva para entrar.','')}else{fbSetStatus('Conectado · solo se sincronizan números','ok')}}
-window.TonyStore={creds:()=>{const gEmail=document.getElementById('gateEmail'),gPass=document.getElementById('gatePass');if(gEmail&&gEmail.value.trim())return {email:gEmail.value.trim(),password:gPass?gPass.value:''};return {email:document.getElementById('fbEmail').value.trim(),password:document.getElementById('fbPass').value}},cloudDay,cloudConfigPayload,applyCloudPayload,refreshAfterCloud,setStatus:fbSetStatus,setGate:setAuthGate,toast};
+window.TonyStore={creds:()=>{const gEmail=document.getElementById('gateEmail'),gPass=document.getElementById('gatePass');if(gEmail&&gEmail.value.trim())return {email:gEmail.value.trim(),password:gPass?gPass.value:''};return {email:document.getElementById('fbEmail').value.trim(),password:document.getElementById('fbPass').value}},cloudDay,cloudConfigPayload,applyCloudPayload,refreshAfterCloud,activateAccount,beforeLogout,setStatus:fbSetStatus,setGate:setAuthGate,toast};
 function applySettings(){const s=data.settings||{};const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};set('setTitle1',s.title1||'TONY');set('setTitle2',s.title2||'FULBO');set('setTitle3',s.title3||'TRACKER');set('setTag',s.tag||'');const photo=document.getElementById('heroPhoto');if(photo)photo.src=s.heroImage||'./escudo-tonyfulbo.webp';document.querySelectorAll('[data-set]').forEach(inp=>{inp.value=s[inp.dataset.set]||''})}
 let adminUnlocked=false;
 async function localHash(pin,salt){if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'::'+pin));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=5381;for(const ch of (salt+'::'+pin))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return 'local'+h.toString(16)}
@@ -431,9 +437,8 @@ async function readCredentials() {
   if (c.password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
   return c;
 }
-async function pullCloud() {
-  const user = auth.currentUser;
-  if (!user || !db) return;
+async function fetchCloudPayload(user) {
+  if (!user || !db) return { meta: {}, settings: {}, days: [] };
   const configRef = doc(db, `users/${user.uid}/datos/config`);
   const daysRef = collection(db, `users/${user.uid}/jornadas`);
   const [configSnap, daysSnap] = await Promise.all([getDoc(configRef), getDocs(daysRef)]);
@@ -447,8 +452,11 @@ async function pullCloud() {
     const d = snap.data() || {};
     payload.days.push({ dayIndex: Number(snap.id), yt: d.yt || {}, tt: d.tt || {} });
   });
-  window.TonyStore.applyCloudPayload(payload);
-  window.TonyStore.refreshAfterCloud();
+  return payload;
+}
+async function activateUser(user) {
+  const payload = await fetchCloudPayload(user);
+  window.TonyStore.activateAccount(user.uid, payload);
 }
 async function pushCloud(message) {
   const user = auth.currentUser;
@@ -473,8 +481,8 @@ async function login(mode) {
     if (mode === 'register') await createUserWithEmailAndPassword(auth, c.email, c.password);
     else await signInWithEmailAndPassword(auth, c.email, c.password);
     try {
-      await pullCloud();
-      window.TonyStore.toast(mode === 'register' ? 'Cuenta creada y sincronizada ✓' : 'Sesión iniciada ✓');
+      await activateUser(auth.currentUser);
+      window.TonyStore.toast(mode === 'register' ? 'Cuenta creada. La pantalla principal está lista ✓' : 'Sesión iniciada ✓');
     } catch (pullErr) {
       status('Sesión iniciada, pero la bajada de números falló: ' + friendlyError(pullErr).message, 'err');
     }
@@ -484,15 +492,16 @@ async function login(mode) {
 }
 async function logout() {
   if (!auth || !auth.currentUser) return;
+  await window.TonyStore.beforeLogout();
   await signOut(auth);
-  status('Sesión cerrada. Los datos locales y las capturas no se borran.', '');
+  status('Sesión cerrada. La próxima cuenta ingresada verá sus propios datos.', '');
   window.TonyStore.toast('Sesión cerrada ✓');
 }
 if (auth) {
   onAuthStateChanged(auth, user => {
     window.TonyStore.setGate(!user, user && user.email);
     if (user) {
-      pullCloud().catch(err => status('Sesión iniciada, pero no se pudieron bajar los números: ' + friendlyError(err).message, 'err'));
+      activateUser(user).catch(err => status('Sesión iniciada, pero no se pudieron bajar los números: ' + friendlyError(err).message, 'err'));
     }
   });
 }
