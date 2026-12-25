@@ -67,7 +67,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 </head>
 <body class="gate-on"><div id="authGate" class="auth-gate"><div id="gateBg" class="gate-bg"></div><div id="loginCard" class="gate-card"><img class="gate-logo" src="./tonyfulbo-192.png" alt="Escudo TONYFULBO"><h1 class="gate-title">TONY<span>STUDIO</span><br>TRACKER</h1><p class="gate-sub">Ingresá con tu cuenta gratuita para ver las métricas. La nube guarda solo los números y los textos de portada; las capturas quedan en este dispositivo.</p><div class="gate-stack"><label>Correo electrónico<input type="email" id="gateEmail" autocomplete="email" inputmode="email" placeholder="tucanal@gmail.com"></label><label>Contraseña (mínimo 6 caracteres)<input type="password" id="gatePass" autocomplete="current-password" placeholder="••••••"></label></div><div class="gate-actions"><button class="btn" id="gateLogin">Ingresar</button><button class="btn secondary" id="gateRegister">Crear cuenta</button></div><details class="gate-recovery" id="gateRecovery"><summary>¿Olvidaste tu contraseña?</summary><label>Correo de la cuenta<input type="email" id="gateRecEmail" autocomplete="email" inputmode="email" placeholder="tucanal@gmail.com"></label><button type="button" class="btn secondary small" id="gateRecover">Enviar enlace para restablecer contraseña</button><p class="gate-status" id="gateRecStatus"></p></details><p id="gateStatus" class="gate-status">Cargando conexión con la nube…</p><p class="gate-note">Se usa Firebase gratis con correo y contraseña. No se suben fotos de las capturas.</p></div>
-<div id="resumeCard" class="gate-card hidden"><img class="gate-logo" src="./tonyfulbo-192.png" alt="Escudo TONYSTUDIO"><h1 class="gate-title">TONY<span>STUDIO</span></h1><p class="gate-sub">Tu sesión está guardada. Tocá <strong>Iniciar</strong> para entrar al rastreador.</p><div class="gate-actions"><button type="button" class="btn" id="resumeEnter">Iniciar</button></div><p id="resumeStatus" class="gate-status ok"></p></div></div><main>
+<div id="resumeCard" class="gate-card hidden"><img class="gate-logo" src="./tonyfulbo-192.png" alt="Escudo TONYSTUDIO"><h1 class="gate-title">TONY<span>STUDIO</span></h1><p class="gate-sub">Tu sesión está guardada. Tocá <strong>Iniciar</strong> para entrar al rastreador.</p><div class="gate-actions"><button type="button" class="btn" id="resumeEnter" onclick="window.__tonyResumeStart && window.__tonyResumeStart()">Iniciar</button></div><p id="resumeStatus" class="gate-status ok"></p></div></div><main>
 <header class="topline"><div class="brand-mini"><img src="./tonyfulbo-192.png" alt="Escudo TONYFULBO"><span>TONY<span style="color:#fff">STUDIO</span></span></div><span class="live">● RETO ACTIVO</span></header>
 <section class="hero"><img id="heroPhoto" class="hero-photo" alt="Imagen de portada" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" loading="lazy"><div class="hero-shade"></div><div class="hero-content"><h1 id="setHeadline"><span id="setTitle1"></span><span id="setTitle2"></span></h1><p id="setTag"></p><div class="period" id="setBadge"></div><div class="hero-stats" id="setSchedule"><div class="timebox" id="ytHeroBox"><span class="platform-name" id="setYtLabel"></span><strong id="setYtTime"></strong><small id="setYtCount"></small></div><div class="timebox" id="ttHeroBox"><span class="platform-name" id="setTtLabel"></span><strong id="setTtTime"></strong><small id="setTtCount"></small></div></div></div></section>
 <section class="progress-card"><div class="row"><strong>Tu progreso en el desafío</strong><span id="progressText" class="progress-number">0 de 30 días</span></div><div class="track"><span id="progressBar"></span></div><div class="progress-hint" id="progressHint">Cada día que registres estadísticas, avanzás un paso.</div></section>
@@ -598,6 +598,31 @@ window.TonyFB = {
   logout,
   push: pushCloud,
   sendReset
+};
+</script>
+<script>
+window.__tonyResumeStart = function () {
+  var status = document.getElementById('resumeStatus');
+  try {
+    try { sessionStorage.setItem('tonyfulbo-entered', '1'); } catch (e) {}
+    if (window.TonyStore && typeof window.TonyStore.enterApp === 'function') {
+      window.TonyStore.enterApp();
+    }
+    document.body.classList.remove('gate-on');
+    var gate = document.getElementById('authGate');
+    if (gate) gate.classList.add('hidden');
+    var login = document.getElementById('loginCard');
+    var resume = document.getElementById('resumeCard');
+    if (login) login.classList.add('hidden');
+    if (resume) resume.classList.add('hidden');
+    if (status) status.textContent = 'Sesión iniciada ✓';
+  } catch (error) {
+    console.error('Error al iniciar sesión guardada:', error);
+    if (status) {
+      status.textContent = 'No se pudo abrir el rastreador. Recargá la página e intentá nuevamente.';
+      status.className = 'gate-status err';
+    }
+  }
 };
 </script>
 </body></html>
