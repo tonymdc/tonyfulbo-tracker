@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "TONYFULBO Tracker",
-  "short_name": "TONYFULBO",
-  "description": "Panel de seguimiento de estadísticas de TONYFULBO en YouTube Shorts y TikTok.",
+  "name": "TONYSTUDIO",
+  "short_name": "TONYSTUDIO",
+  "description": "Panel de seguimiento de estadísticas de TONYSTUDIO en YouTube Shorts y TikTok.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
