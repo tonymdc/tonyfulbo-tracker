@@ -280,7 +280,21 @@ function extractMetrics(raw,platform){
  }
  const row=iconRow(platform);
  for(const key of ['views','likes','comments','shares','saves'])if(row[key]!==undefined)out[key]=row[key];
- const focusedLikes=source.match(/__TONY_LIKES_CROP__(\d{1,6})/);if(focusedLikes)out.likes=String(Number(focusedLikes[1]));
+ // YouTube Studio muestra el contador compacto (por ejemplo, 1.3K) en la fila
+ // superior. El OCR puede perder el punto y leerlo como 13K en el detalle.
+ // En este diseño priorizamos el valor decimal compacto visible.
+ const isYouTubeStudio=platform==='yt'&&/clasificaci[oó]n\s+por\s+vistas/i.test(source);
+ if(isYouTubeStudio){
+  const compactView=source.match(/\b(\d{1,2})[.,](\d)\s*[kK]\b/);
+  if(compactView)out.views=String(Math.round(Number(compactView[1]+'.'+compactView[2])*1000));
+  // El recorte numérico podía sumar un dígito del borde (11 -> 111).
+  // Para este formato se conserva la lectura asociada a la etiqueta explícita.
+  const labeledLikes=firstNearbyNumber(/cantidad\s+de\s*[“"']?me\s+gusta\b/i);
+  if(labeledLikes!==undefined)out.likes=labeledLikes;
+  // Esta vista siempre incluye el contador de comentarios en la fila superior.
+  // Si OCR lo confunde con la letra O, el cero visible se registra como 0.
+  if(out.comments===undefined)out.comments='0';
+ }
  const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched|retensi[oó]n\s+promedio|vio\s+el\s+video|video\s+completo|complet[oó]\s+el\s+video|porcentaje\s+completado|completion\s+rate|percent\s+completed)/i;
  for(let i=0;i<lines.length;i++){
   const idx=lines[i].search(retentionLabels);
@@ -653,5 +667,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.3.8';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.9';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
