@@ -1,0 +1,18 @@
+{
+  "id": "tonystudio",
+  "name": "TONYSTUDIO",
+  "short_name": "TONYSTUDIO",
+  "description": "Panel de seguimiento de estadísticas de TONYSTUDIO en YouTube Shorts y TikTok.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "categories": ["productivity", "sports"],
+  "icons": [
+    {"src": "./tonyfulbo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./tonyfulbo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
