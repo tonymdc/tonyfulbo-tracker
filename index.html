@@ -171,8 +171,27 @@ function extractMetrics(raw,platform){
   }
   return undefined;
  }
+ // Para el detalle de YouTube Studio, priorizar el dato explícito
+ // "Cantidad de me gusta" sobre el contador compacto junto al ícono.
+ function firstNearbyNumber(labelRe){
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i],m=line.match(labelRe);
+   if(!m||afterPor(line,m.index))continue;
+   const chunks=[line.slice(m.index+m[0].length),lines[i+1]||''];
+   for(const chunk of chunks){
+    TOKEN.lastIndex=0;let hit;
+    while((hit=TOKEN.exec(chunk))){
+     if(/^\s*%/.test(chunk.slice(hit.index+hit[0].length)))continue;
+     if(nearPagination(chunk,hit.index,hit[0].length))continue;
+     const n=cleanNum(hit[0]);if(n!==null)return String(n);
+    }
+   }
+  }
+  return undefined;
+ }
  out.views=firstNumber(/(?:visualizaciones(?:\s+de)?|vistas|views|reproducciones|visualizaci[oó]n(?:es)?)\b/i,false);
- out.likes=firstNumber(/(?:cantidad\s+de\s*)?(?:me\s+gusta|me\s+encanta|me\s+gustan|likes|like|corazones|hearts)\b/i,true);
+ out.likes=firstNearbyNumber(/cantidad\s+de\s*[“"']?me\s+gusta\b/i) ??
+  firstNumber(/(?:me\s+gusta|me\s+encanta|me\s+gustan|likes|like|corazones|hearts)\b/i,true);
  out.comments=firstNumber(/(?:comentarios|comments|commentarios|comentalos)\b/i,true);
  out.shares=firstNumber(/(?:compartidos|compartidas|compartido|shares|share|reenv[íi]os|reenv[íi]o)\b/i,true);
  out.saves=firstNumber(/(?:guardados|guardadas|guardado|saved|bookmarks|marcadores)\b/i,true);
@@ -180,7 +199,7 @@ function extractMetrics(raw,platform){
  // Fila de contadores: YouTube = vistas · me gusta · comentarios;
  // TikTok = vistas · me gusta · comentarios · compartidos · guardados.
  function rowNumbers(line){
-  const re=/(?:(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])|(?<![A-Za-z0-9])([o°][)）]))/g;let m,arr=[];
+  const re=/(?:(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])|(?<![A-Za-z0-9])([oO°](?:[)）])?(?![A-Za-z])))/g;let m,arr=[];
   while((m=re.exec(line))){
    if(m[3]!==undefined){arr.push(0);continue;} // cero mal leído como "o)"
    if(line[m.index-1]===':'||/^\d{1,2}:\d{2}/.test(m[0]))continue; // hora (21:05)
@@ -258,7 +277,7 @@ function extractMetrics(raw,platform){
   if(idx<0)continue;
   const candidate=[lines[i].slice(idx),lines[i+1]||'',lines[i+2]||''].join(' ');
   const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
-  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
+  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=1000){out.retention=String(n);break}}
  }
  for(const key of Object.keys(out))if(out[key]===undefined)delete out[key];
  return out;
@@ -605,5 +624,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.3.5';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.6';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
