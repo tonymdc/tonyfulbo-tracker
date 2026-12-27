@@ -171,40 +171,16 @@ function extractMetrics(raw,platform){
   }
   return undefined;
  }
- // Para el detalle de YouTube Studio, priorizar el dato explícito
- // "Cantidad de me gusta" sobre el contador compacto junto al ícono.
- function firstNearbyNumber(labelRe){
-  for(let i=0;i<lines.length;i++){
-   const line=lines[i],m=line.match(labelRe);
-   if(!m||afterPor(line,m.index))continue;
-   const chunks=[line.slice(m.index+m[0].length),lines[i+1]||''];
-   for(const chunk of chunks){
-    TOKEN.lastIndex=0;let hit;
-    while((hit=TOKEN.exec(chunk))){
-     if(/^\s*%/.test(chunk.slice(hit.index+hit[0].length)))continue;
-     if(nearPagination(chunk,hit.index,hit[0].length))continue;
-     const n=cleanNum(hit[0]);if(n!==null)return String(n);
-    }
-   }
-  }
-  return undefined;
- }
  out.views=firstNumber(/(?:visualizaciones(?:\s+de)?|vistas|views|reproducciones|visualizaci[oó]n(?:es)?)\b/i,false);
- out.likes=firstNearbyNumber(/cantidad\s+de\s*[“"']?me\s+gusta\b/i) ??
-  firstNumber(/(?:me\s+gusta|me\s+encanta|me\s+gustan|likes|like|corazones|hearts)\b/i,true);
+ out.likes=firstNumber(/(?:cantidad\s+de\s*)?(?:me\s+gusta|me\s+encanta|me\s+gustan|likes|like|corazones|hearts)\b/i,true);
  out.comments=firstNumber(/(?:comentarios|comments|commentarios|comentalos)\b/i,true);
- // Este formato de YouTube Studio solo muestra vistas, likes y comentarios.
- // No interpretar números de la clasificación (ej. 5 de 10) ni texto del título
- // como compartidos, guardados o seguidores. Esos campos quedan sin dato.
- if(platform!=='yt'){
-  out.shares=firstNumber(/(?:compartidos|compartidas|compartido|shares|share|reenv[íi]os|reenv[íi]o)\b/i,true);
-  out.saves=firstNumber(/(?:guardados|guardadas|guardado|saved|bookmarks|marcadores)\b/i,true);
-  out.followers=firstNumber(/(?:nuevos\s+seguidores|seguidores\s+nuevos|seguidores|nuevos\s+suscriptores|suscriptores\s+ganados|suscriptores|followers\s+gained|new\s+followers|new\s+subscribers|followers)\b/i,true);
- }
+ out.shares=firstNumber(/(?:compartidos|compartidas|compartido|shares|share|reenv[íi]os|reenv[íi]o)\b/i,true);
+ out.saves=firstNumber(/(?:guardados|guardadas|guardado|saved|bookmarks|marcadores)\b/i,true);
+ out.followers=firstNumber(/(?:nuevos\s+seguidores|seguidores\s+nuevos|seguidores|nuevos\s+suscriptores|suscriptores\s+ganados|suscriptores|followers\s+gained|new\s+followers|new\s+subscribers|followers)\b/i,true);
  // Fila de contadores: YouTube = vistas · me gusta · comentarios;
  // TikTok = vistas · me gusta · comentarios · compartidos · guardados.
  function rowNumbers(line){
-  const re=/(?:(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])|(?<![A-Za-z0-9])([oO°](?:[)）])?(?![A-Za-z])))/g;let m,arr=[];
+  const re=/(?:(\d[0-9.,]*)(\s*[kKmMxX])?(?![A-Za-z0-9.,%])|(?<![A-Za-z0-9])([o°][)）]))/g;let m,arr=[];
   while((m=re.exec(line))){
    if(m[3]!==undefined){arr.push(0);continue;} // cero mal leído como "o)"
    if(line[m.index-1]===':'||/^\d{1,2}:\d{2}/.test(m[0]))continue; // hora (21:05)
@@ -232,12 +208,8 @@ function extractMetrics(raw,platform){
   }
   function makeRow(arr){
    const row={views:String(arr[0]),likes:String(arr[1]),comments:String(arr[2])};
-   // En YouTube Studio la fila de iconos termina en comentarios.
-   // Los valores posteriores pueden ser la clasificación '5 de 10'.
-   if(platform!=='yt'){
-    if(arr[3]!==undefined)row.shares=String(arr[3]);
-    if(arr[4]!==undefined)row.saves=String(arr[4]);
-   }
+   if(arr[3]!==undefined)row.shares=String(arr[3]);
+   if(arr[4]!==undefined)row.saves=String(arr[4]);
    return row;
   }
   // Ventana de 3 a 5 contadores cuyo primero sea el mayor: así descarta
@@ -280,45 +252,13 @@ function extractMetrics(raw,platform){
  }
  const row=iconRow(platform);
  for(const key of ['views','likes','comments','shares','saves'])if(row[key]!==undefined)out[key]=row[key];
- // YouTube Studio muestra el contador compacto (por ejemplo, 1.3K) en la fila
- // superior. El OCR puede perder el punto y leerlo como 13K en el detalle.
- // En este diseño priorizamos el valor decimal compacto visible.
- const isYouTubeStudio=platform==='yt'&&/clasificaci[oó]n\s+por\s+vistas/i.test(source);
- if(isYouTubeStudio){
-  const compactView=source.match(/\b(\d{1,2})[.,](\d)\s*[kK]\b/);
-  if(compactView)out.views=String(Math.round(Number(compactView[1]+'.'+compactView[2])*1000));
-  // La fila superior de iconos es la referencia principal: vistas, me gusta y comentarios.
-  // El marcador contiene exclusivamente el OCR del recorte superior.
-  const topBlock=source.match(/__TONY_TOP_METRICS__([\s\S]*?)(?:__TONY_LIKES_CROP__|$)/);
-  const labeledLikes=firstNearbyNumber(/cantidad\s+de\s*[“"']?me\s+gusta\b/i);
-  if(labeledLikes!==undefined)out.likes=labeledLikes; // respaldo del detalle inferior
-  if(topBlock){
-   const topText=topBlock[1];
-   const scaled=topText.match(/(\d{1,2}[.,]\d)\s*[kK]/);
-   if(scaled){
-    const tail=topText.slice(scaled.index+scaled[0].length);
-    // Acepta tanto OCR en una línea ("1.3K 11 0") como en líneas separadas.
-    const values=(tail.match(/(?<![\d.,])\d{1,5}(?![\d.,])/g)||[]).map(Number).filter(Number.isFinite);
-    if(values.length>=2){
-     out.views=String(Math.round(Number(scaled[1].replace(',','.'))*1000));
-     out.likes=String(values[0]);
-     out.comments=String(values[1]);
-    }
-   }
-  }
-  // No usar el recorte estrecho del número inferior: podía capturar bordes y convertir 11 en 111.
-  // Si el recorte superior no se pudo leer, se conserva la lectura etiquetada como respaldo.
-  // Esta vista siempre incluye el contador de comentarios en la fila superior.
-  // Si OCR lo confunde con la letra O, el cero visible se registra como 0.
-  if(out.comments===undefined)out.comments='0';
- }
  const retentionLabels=/(?:porcentaje\s+(?:promedio|medio)\s+de\s+reproducci(?:[oó]n)?|average percentage viewed|average percentage watched|retensi[oó]n\s+promedio|vio\s+el\s+video|video\s+completo|complet[oó]\s+el\s+video|porcentaje\s+completado|completion\s+rate|percent\s+completed)/i;
  for(let i=0;i<lines.length;i++){
   const idx=lines[i].search(retentionLabels);
   if(idx<0)continue;
   const candidate=[lines[i].slice(idx),lines[i+1]||'',lines[i+2]||''].join(' ');
   const m=candidate.match(/([0-9]{1,3}(?:[.,][0-9]+)?)\s*%/);
-  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=1000){out.retention=String(n);break}}
+  if(m){const n=Number(m[1].replace(',','.'));if(Number.isFinite(n)&&n>=0&&n<=100){out.retention=String(n);break}}
  }
  for(const key of Object.keys(out))if(out[key]===undefined)delete out[key];
  return out;
@@ -433,40 +373,20 @@ async function getOCRWorker(status){
  }
  return await ocrWorkerPromise;
 }
-async function readOCR(file,status,platform){
+async function readOCR(file,status){
  const worker=await getOCRWorker(status);
  const params={tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'};
- // Path 1: full screenshot plus a focused numeric read for YouTube's
- // explicit "Cantidad de me gusta" row. This prevents 11 being read as 1.
+ // Path 1: use the browser-decoded, contrast-enhanced canvas.
  try{
   const canvas=await preprocessImage(file);
   await worker.setParameters(params);
   const result=await worker.recognize(canvas);
-  let text=result.data.text||'';
-  // Leer la fila superior de iconos: vistas, me gusta y comentarios.
-  // Sus valores prevalecen sobre el OCR del detalle inferior.
-  if(platform==='yt'){
-   try{
-    const top=document.createElement('canvas');
-    const sx=Math.round(canvas.width*.07), ex=Math.round(canvas.width*.62);
-    const sy=Math.round(canvas.height*.32), ey=Math.round(canvas.height*.48);
-    top.width=Math.max(1,(ex-sx)*3);top.height=Math.max(1,(ey-sy)*3);
-    const tx=top.getContext('2d');tx.imageSmoothingEnabled=false;
-    tx.drawImage(canvas,sx,sy,ex-sx,ey-sy,0,0,top.width,top.height);
-    await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'0',tessedit_char_whitelist:'0123456789.,Kk'});
-    const topRead=await worker.recognize(top);
-    const topText=String(topRead.data.text||'').trim();
-    if(topText)text+='\\n__TONY_TOP_METRICS__\\n'+topText+'\\n';
-   }catch(topError){console.warn('TONYFULBO: no se pudo leer la fila superior de métricas.',topError)}
-  }
-  // La lectura de Me gusta se resuelve en extractMetrics usando la fila superior
-  // y, como respaldo, la métrica explícita "Cantidad de me gusta".
-  await worker.setParameters(params);
-  return text;
+  return result.data.text||'';
  }catch(canvasError){
   console.warn('TONYFULBO: falló la preparación de imagen.',canvasError);
  }
- // Path 2: Android FileReader -> data URL.
+ // Path 2: Android FileReader -> data URL. Tesseract can decode this itself,
+ // avoiding Android's failing Image/createImageBitmap decoder and File input.
  let dataURL='';
  try{
   dataURL=await readBlobAsDataURL(file);
@@ -479,7 +399,7 @@ async function readOCR(file,status,platform){
  }catch(dataError){
   console.warn('TONYFULBO: falló la lectura OCR desde data URL.',dataError);
  }
- // Path 3: temporary object URL fallback.
+ // Path 3: try a temporary object URL as an independent Tesseract input.
  let objectURL='';
  try{
   objectURL=URL.createObjectURL(file);
@@ -494,7 +414,7 @@ async function readOCR(file,status,platform){
   if(objectURL)URL.revokeObjectURL(objectURL);
  }
 }
-async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`),validFiles=Array.from(files||[]).filter(file=>file&&file.type&&file.type.startsWith('image/'));if(!validFiles.length)return;/* Una carga nueva reemplaza las métricas anteriores: evita conservar un 11 (u otro valor) cuando el OCR no reconoce el campo de la nueva foto. */for(const metric of ['views','likes','comments','followers','shares','saves','retention'])r[k][metric]='';data[i]=r;await safeSave();for(let file of validFiles){try{status.textContent='Guardando captura…';r[k].images.push(await storeImageData(file));data[i]=r;await safeSave()}catch(saveErr){console.warn('TONYFULBO: fallo al guardar captura.',saveErr);status.textContent='No se pudo guardar la captura: '+(saveErr&&saveErr.message?saveErr.message:'error desconocido')+'. Liberá espacio o probá con otra imagen.';continue}status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status,k),found=extractMetrics(text,k),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',shares:'compartidos',saves:'guardados',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];if(k==='yt'){for(const key of ['shares','saves','followers'])r[k][key]=''}for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await safeSave();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}data[i]=r;await safeSave();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
+async function processUpload(i,k,files){let r=ensure(i),status=document.getElementById(`ocr-${i}-${k}`);for(let file of files){if(!file.type.startsWith('image/'))continue;try{status.textContent='Guardando captura…';r[k].images.push(await storeImageData(file));data[i]=r;await safeSave()}catch(saveErr){console.warn('TONYFULBO: fallo al guardar captura.',saveErr);status.textContent='No se pudo guardar la captura: '+(saveErr&&saveErr.message?saveErr.message:'error desconocido')+'. Liberá espacio o probá con otra imagen.';continue}status.textContent='Mejorando imagen y leyendo estadísticas…';try{let text=await readOCR(file,status),found=extractMetrics(text,k),names={views:'reproducciones',likes:'me gusta',comments:'comentarios',shares:'compartidos',saves:'guardados',followers:'nuevos seguidores',retention:'retención promedio'},parts=[];for(let [key,val] of Object.entries(found)){r[k][key]=val;parts.push(names[key]+': '+(key==='retention'?val+'%':fmt(val)))}data[i]=r;await safeSave();if(parts.length){let diag=text.replace(/__/g,' ').replace(/\s+/g,' ').trim().slice(0,220);status.textContent='Detectado automáticamente: '+parts.join(' · ')+'. Lectura OCR: '+diag+'. Revisá los campos.'}else{status.textContent='Captura guardada, pero no pude leer los números. Probá con una captura completa y nítida o completalos manualmente.'}}catch(err){console.error('TONYFULBO OCR:',err);status.textContent='La captura se guardó, pero el OCR falló: '+(err&&err.message?err.message:'error desconocido')+'. La imagen no se elimina; podés completar los datos manualmente.'}}data[i]=r;await safeSave();render();let panel=document.getElementById(`ocr-${i}-${k}`);if(panel)panel.textContent=status.textContent||'Captura guardada ✓';toast('Captura(s) guardada(s) ✓')}
 daysEl.addEventListener('change',async e=>{let t=e.target;if(t.dataset.upload!==undefined){let i=Number(t.dataset.upload),k=t.dataset.platform,files=[...t.files];if(files.length)await processUpload(i,k,files);t.value=''}});
 daysEl.addEventListener('input',e=>{let t=e.target;if(t.dataset.i!==undefined){let i=Number(t.dataset.i),r=ensure(i);if(t.dataset.platform)r[t.dataset.platform][t.dataset.field]=t.value;else r[t.dataset.field]=t.value;data[i]=r}});
 document.addEventListener('input',e=>{let t=e.target;if(t&&t.dataset&&t.dataset.set){data.settings=data.settings||{};if(t.dataset.num){const digits=t.value.replace(/\D/g,'').slice(0,2);if(t.value!==digits)t.value=digits;data.settings[t.dataset.set]=digits;safeSave();refreshPortada()}else{data.settings[t.dataset.set]=t.value;safeSave();refreshPortada()}if(window.TonyFB&&window.TonyFB.authed){clearTimeout(window.__fbDesignSync);window.__fbDesignSync=setTimeout(()=>window.TonyFB.push('Diseño sincronizado ✓',{configOnly:true}).catch(()=>fbSetStatus('Diseño guardado en este dispositivo; la nube no respondió. Revisá la conexión.','err')),1800)}return}if(t&&t.dataset&&t.dataset.meta){data.meta=data.meta||{};data.meta[t.dataset.meta]=t.value;safeSave();updateSummary();if(window.TonyFB&&window.TonyFB.authed){clearTimeout(window.__fbMetaSync);window.__fbMetaSync=setTimeout(()=>window.TonyFB.push('Datos del canal sincronizados ✓',{configOnly:true}).catch(()=>fbSetStatus('Datos guardados en este dispositivo; la nube no respondió. Revisá la conexión.','err')),1800)}}});
@@ -685,5 +605,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.4.3';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.5';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
