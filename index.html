@@ -425,13 +425,13 @@ async function readOCR(file,status){
   const retentionText=await readBand(retentionTop,retentionBottom);
   let ytCommentText='';
   if(platformHint==='yt'){
-   // YouTube Shorts: contador a la derecha del globo en la primera fila.
-   // El recorte anterior caía sobre "Clasificación por vistas" (29.5%).
-   // La fila de iconos está cerca del 18% de la altura de esta captura.
+   // YouTube Studio: la fila de iconos está debajo de la miniatura y
+   // del separador superior, aproximadamente entre el 30% y el 40% de alto.
+   // El recorte v1.3.12 (13.5%) tomaba la zona de miniatura/título, no comentarios.
    const commentBand=document.createElement('canvas');
-   // Leer la cifra sin incluir el globo ni la fila inferior.
-   const sx=Math.round(w*.545),sy=Math.round(h*.135);
-   const sw=Math.max(1,Math.round(w*.065)),sh=Math.max(1,Math.round(h*.075));
+   // Recortar la cifra a la derecha del globo, evitando el icono y la fila inferior.
+   const sx=Math.round(w*.545),sy=Math.round(h*.305);
+   const sw=Math.max(1,Math.round(w*.075)),sh=Math.max(1,Math.round(h*.075));
    commentBand.width=sw*10;commentBand.height=sh*10;
    const cc=commentBand.getContext('2d');
    cc.imageSmoothingEnabled=false;
@@ -666,5 +666,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.3.12';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.13';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
