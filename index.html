@@ -429,8 +429,8 @@ async function readOCR(file,status){
    // en un recorte propio. El globo de diálogo suele confundir al OCR cuando
    // se procesa junto con los tres indicadores en una sola línea.
    const commentBand=document.createElement('canvas');
-   const sx=Math.round(w*.49),sy=Math.round(h*.32);
-   const sw=Math.max(1,Math.round(w*.11)),sh=Math.max(1,Math.round(h*.15));
+   const sx=Math.round(w*.48),sy=Math.round(h*.25);
+   const sw=Math.max(1,Math.round(w*.15)),sh=Math.max(1,Math.round(h*.15));
    commentBand.width=sw*6;commentBand.height=sh*6;
    const cc=commentBand.getContext('2d');
    cc.fillStyle='#fff';cc.fillRect(0,0,commentBand.width,commentBand.height);
