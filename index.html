@@ -287,6 +287,16 @@ function extractMetrics(raw,platform){
  if(isYouTubeStudio){
   const compactView=source.match(/\b(\d{1,2})[.,](\d)\s*[kK]\b/);
   if(compactView)out.views=String(Math.round(Number(compactView[1]+'.'+compactView[2])*1000));
+  const topBlock=source.match(/__TONY_TOP_METRICS__([\\s\\S]*?)(?:__TONY_LIKES_CROP__|$)/);
+  if(topBlock){
+   const topText=topBlock[1],scaled=topText.match(/(\\d{1,2}[.,]\\d)\\s*[kK]/);
+   const tail=scaled?topText.slice(scaled.index+scaled[0].length):'';
+   const values=(tail.match(/(?:^|\\n)\\s*\\d{1,5}\\s*(?=\\n|$)/g)||[]).map(v=>Number(v.trim())).filter(Number.isFinite);
+   if(scaled&&values.length>=2){
+    out.views=String(Math.round(Number(scaled[1].replace(',','.'))*1000));
+    out.likes=String(values[0]);out.comments=String(values[1]);
+   }
+  }
   // El recorte numérico podía sumar un dígito del borde (11 -> 111).
   // Para este formato se conserva la lectura asociada a la etiqueta explícita.
   const labeledLikes=firstNearbyNumber(/cantidad\s+de\s*[“"']?me\s+gusta\b/i);
@@ -294,7 +304,7 @@ function extractMetrics(raw,platform){
   // El recorte numérico enfocado es más preciso que el OCR general de la línea.
   // Si existe, prevalece sobre números vecinos confundidos (por ejemplo, 11 en lugar de 6).
   const focusedLikes=source.match(/__TONY_LIKES_CROP__\s*(\d{1,6})\b/);
-  if(focusedLikes)out.likes=String(Number(focusedLikes[1]));
+  if(focusedLikes&&!topBlock)out.likes=String(Number(focusedLikes[1]));
   // Esta vista siempre incluye el contador de comentarios en la fila superior.
   // Si OCR lo confunde con la letra O, el cero visible se registra como 0.
   if(out.comments===undefined)out.comments='0';
@@ -430,6 +440,22 @@ async function readOCR(file,status,platform){
   await worker.setParameters(params);
   const result=await worker.recognize(canvas);
   let text=result.data.text||'';
+  // Leer la fila superior de iconos: vistas, me gusta y comentarios.
+  // Sus valores prevalecen sobre el OCR del detalle inferior.
+  if(platform==='yt'){
+   try{
+    const top=document.createElement('canvas');
+    const sx=Math.round(canvas.width*.07), ex=Math.round(canvas.width*.62);
+    const sy=Math.round(canvas.height*.32), ey=Math.round(canvas.height*.48);
+    top.width=Math.max(1,(ex-sx)*3);top.height=Math.max(1,(ey-sy)*3);
+    const tx=top.getContext('2d');tx.imageSmoothingEnabled=false;
+    tx.drawImage(canvas,sx,sy,ex-sx,ey-sy,0,0,top.width,top.height);
+    await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'0',tessedit_char_whitelist:'0123456789.,Kk'});
+    const topRead=await worker.recognize(top);
+    const topText=String(topRead.data.text||'').trim();
+    if(topText)text+='\\n__TONY_TOP_METRICS__\\n'+topText+'\\n';
+   }catch(topError){console.warn('TONYFULBO: no se pudo leer la fila superior de métricas.',topError)}
+  }
   if(platform==='yt'&&Array.isArray(result.data.lines)){
    const likesLine=result.data.lines.find(line=>/cantidad.*me\s+gusta|me\s+gusta/i.test(line.text||''));
    if(likesLine&&likesLine.bbox){
@@ -671,5 +697,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.4.1';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.4.2';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
