@@ -406,8 +406,8 @@ async function readOCR(file,status){
   // Recortes ajustados a los dos formatos reales de captura:
   // TikTok: fila de 5 iconos en la zona superior-media; retención en tarjetas inferiores.
   // YouTube Studio: fila de 3 iconos más arriba y porcentaje promedio en la lista de métricas.
-  const rowTop=platformHint==='tt'?0.30:0.34;
-  const rowBottom=platformHint==='tt'?0.385:0.455;
+  const rowTop=platformHint==='tt'?0.30:0.24;
+  const rowBottom=platformHint==='tt'?0.385:0.425;
   const retentionTop=platformHint==='tt'?0.70:0.68;
   const retentionBottom=platformHint==='tt'?0.85:0.80;
   async function readBand(top,bottom){
@@ -433,7 +433,7 @@ async function readOCR(file,status){
    probe.width=pw;probe.height=ph;
    const pc=probe.getContext('2d',{willReadFrequently:true});
    pc.drawImage(canvas,0,0,pw,ph);
-   const y0=Math.round(ph*.25),y1=Math.round(ph*.46),x0=Math.round(pw*.35),x1=Math.round(pw*.78);
+   const y0=Math.round(ph*.22),y1=Math.round(ph*.46),x0=Math.round(pw*.30),x1=Math.round(pw*.82);
    const rw=x1-x0,rh=y1-y0,im=pc.getImageData(x0,y0,rw,rh),px=im.data,seen=new Uint8Array(rw*rh),components=[];
    for(let yy=0;yy<rh;yy++)for(let xx=0;xx<rw;xx++){
     const idx=yy*rw+xx,off=idx*4;
@@ -444,15 +444,15 @@ async function readOCR(file,status){
     }
     const bw=maxX-minX+1,bh=maxY-minY+1,ratio=bw/bh,cx=x0+(minX+maxX)/2;
     // El corazón queda más a la izquierda; el chevrón, mucho más a la derecha.
-    if(count>=45&&bw>=Math.round(pw*.012)&&bh>=Math.round(ph*.018)&&ratio>.68&&ratio<1.55&&cx>pw*.43&&cx<pw*.76)components.push({x:x0+maxX,y:y0+minY,w:bw,h:bh,area:count});
+    if(count>=45&&bw>=Math.round(pw*.012)&&bh>=Math.round(ph*.018)&&ratio>.68&&ratio<1.55&&cx>pw*.47&&cx<pw*.76)components.push({x:x0+maxX,y:y0+minY,w:bw,h:bh,area:count});
    }
    components.sort((a,b)=>b.area-a.area);
    const bubble=components[0];
    if(bubble){
     // El contador está inmediatamente a la derecha del globo y a su misma altura.
     const bx=bubble.x/scale,by=bubble.y/scale,bw=bubble.w/scale,bh=bubble.h/scale;
-    const sx=Math.max(0,Math.round(bx+bw*.14)),sy=Math.max(0,Math.round(by-bh*.12));
-    const sw=Math.min(w-sx,Math.max(24,Math.round(bw*1.65))),sh=Math.min(h-sy,Math.max(28,Math.round(bh*1.25)));
+    const sx=Math.max(0,Math.round(bx+bw*.02)),sy=Math.max(0,Math.round(by-bh*.18));
+    const sw=Math.min(w-sx,Math.max(24,Math.round(bw*2.10))),sh=Math.min(h-sy,Math.max(32,Math.round(bh*1.55)));
     const commentBand=document.createElement('canvas');commentBand.width=sw*8;commentBand.height=sh*8;
     const cc=commentBand.getContext('2d');cc.imageSmoothingEnabled=false;cc.fillStyle='#fff';cc.fillRect(0,0,commentBand.width,commentBand.height);
     cc.drawImage(canvas,sx,sy,sw,sh,0,0,commentBand.width,commentBand.height);
@@ -685,5 +685,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.3.14';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.15';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
