@@ -166,7 +166,7 @@ main{padding-bottom:105px}
 <section id="tab-resumen" class="hidden">
 <div class="creator-panel compare-panel">
  <div class="section-title"><h2>⚖️ Comparador de jornadas</h2><span>Datos de tus jornadas</span></div>
- <p class="creator-empty">Compará los registros de estadísticas de dos jornadas. Cada jornada tiene un registro de YouTube y otro de TikTok; no son videos individuales.</p>
+ <p class="creator-empty">Compará los registros de estadísticas de dos jornadas. Cada jornada tiene un registro de YouTube y otro de TikTok. Están disponibles las 30 jornadas, incluso las que todavía no tienen datos.</p>
  <div class="compare-controls">
   <label>Plataforma<select id="comparePlatform" class="creator-select"><option value="yt">▶ YouTube</option><option value="tt">♪ TikTok</option></select></label>
   <label>Jornada A<select id="compareA" class="creator-select"></select></label>
@@ -1054,15 +1054,13 @@ function compareEntries(platform){
  const weeks=[[0,1,2,3,4,5,6],[7,8,9,10,11,12,13],[14,15,16,17,18,19,20],[21,22,23,24,25,26,27],[28,29]];
  weeks.forEach((week,weekIndex)=>week.forEach((dayIndex,dayInWeek)=>{
   const r=ensure(dayIndex),v=r[platform]||{};
-  if(fields.some(f=>v[f]!==''&&v[f]!==undefined&&v[f]!==null)){
-   entries.push({
-    day:dayIndex,
-    week:weekIndex+1,
-    dayInWeek:dayInWeek+1,
-    label:'Semana '+(weekIndex+1)+' · Jornada '+(dayInWeek+1),
-    values:v
-   });
-  }
+  entries.push({
+   day:dayIndex,
+   week:weekIndex+1,
+   dayInWeek:dayInWeek+1,
+   label:'Semana '+(weekIndex+1)+' · Jornada '+(dayInWeek+1),
+   values:v
+  });
  }));
  return entries;
 }
@@ -1105,5 +1103,5 @@ document.getElementById('compareB')?.addEventListener('change',renderComparator)
 window.TonyCreatorHomeRefresh=updateCreatorHome;updateCreatorHome();renderPlan();renderIdeas();renderIncome();
 </script>
 
-<script>const APP_VERSION='v1.3.24.1';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.24.2';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
