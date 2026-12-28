@@ -96,7 +96,7 @@ function ensure(i){data.settings=Object.assign({eyebrow:'',badge:'',title1:'',ti
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function field(i,k,f,label,val){return `<div class="field"><label>${label}</label><input type="number" min="0" inputmode="numeric" data-i="${i}" data-platform="${k}" data-field="${f}" value="${esc(val??'')}" placeholder="0"></div>`}
 function photoHTML(i,k,images){return `<div class="preview" id="prev-${i}-${k}">${(images||[]).map((src,j)=>`<div class="preview-item"><img src="${src}" alt="Captura ${j+1}" loading="lazy"><button class="remove-photo" type="button" title="Eliminar captura" aria-label="Eliminar captura" data-remove-photo="${i}" data-platform="${k}" data-index="${j}">×</button></div>`).join('')}</div>`}
-function platformHTML(i,k,name,time,v){return `<div class="platform"><h3 class="${k}"><span class="dot"></span>${name}</h3>${k==='yt'?`<div class="summary-panel yt-import"><h4>Importar estadísticas</h4><p class="platform-empty">Pegá el enlace del Short y TONYSTUDIO buscará todas las métricas públicas y privadas disponibles.</p><label>Enlace del video<input type="url" inputmode="url" data-i="${i}" data-platform="yt" data-field="videoUrl" value="${esc(v.videoUrl||'')}" placeholder="https://youtube.com/shorts/..."></label><div class="actions"><button type="button" class="btn" data-import-yt-all="${i}">↻ IMPORTAR TODO</button></div><p class="upload-help">Se importan reproducciones, Me gusta, comentarios, retención, duración promedio y suscriptores ganados/perdidos. Google puede pedir autorización si la sesión venció.</p><details class="yt-settings"><summary>⚙️ Configuración de YouTube</summary><div class="actions"><button type="button" class="btn secondary" data-youtube-key>Configurar API Key</button><button type="button" class="btn secondary" data-connect-yt="${i}">Conectar Google / YouTube</button></div><p class="upload-help">La API Key se guarda únicamente en este navegador. La autorización de Google se solicita al importar y no se guarda en el dispositivo.</p></details><div class="ocr-status" id="yt-import-status-${i}"></div></div>`:''}<p class="platform-empty">También podés subir una captura y completar los datos que podamos reconocer.</p><div class="fields">${field(i,k,'views','▶ Reproducciones',v.views)}${field(i,k,'likes','♥ Me gusta',v.likes)}${field(i,k,'comments','▤ Comentarios',v.comments)}${field(i,k,'followers','＋ Nuevos seguidores',v.followers)}${field(i,k,'shares','↗ Compartidos',v.shares)}${field(i,k,'saves','🔖 Guardados',v.saves)}${`<div class="field"><label>◷ Retención promedio (%)</label><input type="number" min="0" max="${k==='yt'?1000:100}" step="0.1" inputmode="decimal" data-i="${i}" data-platform="${k}" data-field="retention" value="${esc(v.retention??'')}" placeholder="Sin dato"></div>`}${k==='yt'?`<div class="field"><label>▶ Duración promedio (segundos)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-i="${i}" data-platform="yt" data-field="averageViewDuration" value="${esc(v.averageViewDuration??'')}" placeholder="Sin dato"></div><div class="field"><label>＋ Suscriptores ganados por video</label><input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-platform="yt" data-field="subscribersGained" value="${esc(v.subscribersGained??'')}" placeholder="Sin dato"></div><div class="field"><label>－ Suscriptores perdidos por video</label><input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-platform="yt" data-field="subscribersLost" value="${esc(v.subscribersLost??'')}" placeholder="Sin dato"></div>`:''}</div><div class="upload"><label>📷 Capturas de ${name}</label><div class="upload-help">Podés seleccionar varias. Tocá × en una foto para eliminarla si te equivocás.</div><input type="file" accept="image/*" multiple data-upload="${i}" data-platform="${k}">${photoHTML(i,k,v.images)}<div class="ocr-status" id="ocr-${i}-${k}"></div></div></div>`}
+function platformHTML(i,k,name,time,v){return `<div class="platform"><h3 class="${k}"><span class="dot"></span>${name}</h3>${k==='yt'?`<div class="summary-panel yt-import"><h4>Importar estadísticas</h4><p class="platform-empty">Pegá el enlace del Short y TONYSTUDIO buscará todas las métricas públicas y privadas disponibles.</p><label>Enlace del video<input type="url" inputmode="url" data-i="${i}" data-platform="yt" data-field="videoUrl" value="${esc(v.videoUrl||'')}" placeholder="https://youtube.com/shorts/..."></label><div class="actions"><button type="button" class="btn" data-import-yt-all="${i}">↻ IMPORTAR TODO</button></div><p class="upload-help">Se importan reproducciones, Me gusta, comentarios, retención, duración promedio y suscriptores ganados/perdidos. Google puede pedir autorización si la sesión venció.</p><details class="yt-settings"><summary>⚙️ Configuración de YouTube</summary><div class="actions"><button type="button" class="btn secondary" data-youtube-key>Configurar API Key</button><button type="button" class="btn secondary" data-connect-yt="${i}">Conectar Google / YouTube</button></div><p class="upload-help">La API Key se guarda únicamente en este navegador. La autorización de Google se solicita al importar y no se guarda en el dispositivo.</p></details><div class="ocr-status" id="yt-import-status-${i}"></div></div>`:''}<p class="platform-empty">También podés subir una captura y completar los datos que podamos reconocer.</p><div class="fields">${field(i,k,'views','▶ Reproducciones',v.views)}${field(i,k,'likes','♥ Me gusta',v.likes)}${field(i,k,'comments','▤ Comentarios',v.comments)}${field(i,k,'followers','＋ Nuevos seguidores',v.followers)}${field(i,k,'shares','↗ Compartidos',v.shares)}${field(i,k,'saves',k==='yt'?'🔖 Guardados en listas':'🔖 Guardados',v.saves)}${`<div class="field"><label>◷ Retención promedio (%)</label><input type="number" min="0" max="${k==='yt'?1000:100}" step="0.1" inputmode="decimal" data-i="${i}" data-platform="${k}" data-field="retention" value="${esc(v.retention??'')}" placeholder="Sin dato"></div>`}${k==='yt'?`<div class="field"><label>▶ Duración promedio (segundos)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-i="${i}" data-platform="yt" data-field="averageViewDuration" value="${esc(v.averageViewDuration??'')}" placeholder="Sin dato"></div><div class="field"><label>＋ Suscriptores ganados por video</label><input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-platform="yt" data-field="subscribersGained" value="${esc(v.subscribersGained??'')}" placeholder="Sin dato"></div><div class="field"><label>－ Suscriptores perdidos por video</label><input type="number" min="0" step="1" inputmode="numeric" data-i="${i}" data-platform="yt" data-field="subscribersLost" value="${esc(v.subscribersLost??'')}" placeholder="Sin dato"></div>`:''}</div><div class="upload"><label>📷 Capturas de ${name}</label><div class="upload-help">Podés seleccionar varias. Tocá × en una foto para eliminarla si te equivocás.</div><input type="file" accept="image/*" multiple data-upload="${i}" data-platform="${k}">${photoHTML(i,k,v.images)}<div class="ocr-status" id="ocr-${i}-${k}"></div></div></div>`}
 
 const YT_API_KEY_STORAGE='tonystudio-youtube-public-api-key-v1';
 
@@ -138,13 +138,24 @@ async function importYouTubeAnalytics(i){
  }
  const end=new Date();end.setDate(end.getDate()-1);
  const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- const params=new URLSearchParams({
-  ids:'channel==MINE',startDate:'2005-01-01',endDate:fmtDate(end),
-  metrics:'averageViewPercentage,averageViewDuration,subscribersGained,subscribersLost',
-  filters:'video=='+videoId
- });
- ytStatus(i,'Consultando retención y suscriptores en YouTube Analytics…');
+ const base={ids:'channel==MINE',startDate:'2005-01-01',endDate:fmtDate(end),filters:'video=='+videoId};
+ const queryMetric=async metric=>{
+  const params=new URLSearchParams({...base,metrics:metric});
+  const response=await fetch('https://youtubeanalytics.googleapis.com/v2/reports?'+params.toString(),{
+   headers:{Authorization:'Bearer '+ytAccessToken}
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){
+   if(response.status===401){ytAccessToken='';ytAccessTokenExpiresAt=0}
+   const detail=payload.error&&payload.error.message?payload.error.message:'Error HTTP '+response.status;
+   throw new Error(detail);
+  }
+  const row=payload.rows&&payload.rows[0];
+  return row&&row[0]!==null&&row[0]!==undefined&&Number.isFinite(Number(row[0]))?String(row[0]):null;
+ };
+ ytStatus(i,'Consultando estadísticas privadas, compartidos y guardados…');
  try{
+  const params=new URLSearchParams({...base,metrics:'averageViewPercentage,averageViewDuration,subscribersGained,subscribersLost'});
   const response=await fetch('https://youtubeanalytics.googleapis.com/v2/reports?'+params.toString(),{
    headers:{Authorization:'Bearer '+ytAccessToken}
   });
@@ -156,15 +167,27 @@ async function importYouTubeAnalytics(i){
    throw new Error(detail);
   }
   const row=payload.rows&&payload.rows[0];
-  if(!row){ytStatus(i,'YouTube no devolvió datos privados para este video y período. No se modificaron los campos manuales.');return}
-  const values={retention:row[0],averageViewDuration:row[1],subscribersGained:row[2],subscribersLost:row[3]};
+  const values=row?{retention:row[0],averageViewDuration:row[1],subscribersGained:row[2],subscribersLost:row[3]}:{};
+  const unavailable=[];
   for(const [key,value] of Object.entries(values)){
    if(value!==null&&value!==undefined&&Number.isFinite(Number(value)))r.yt[key]=String(value);
+   else unavailable.push(key);
   }
+  // shares: cantidad de veces que se compartió el video con el botón Compartir.
+  try{
+   const shared=await queryMetric('shares');
+   if(shared!==null)r.yt.shares=shared;else unavailable.push('compartidos');
+  }catch(e){unavailable.push('compartidos');console.warn('TONYSTUDIO: shares no disponible',e)}
+  // videosAddedToPlaylists incluye listas del propietario, de otros canales y "Ver más tarde".
+  // No equivale a todos los favoritos privados ni a un total neto de guardados.
+  try{
+   const saved=await queryMetric('videosAddedToPlaylists');
+   if(saved!==null)r.yt.saves=saved;else unavailable.push('guardados en listas');
+  }catch(e){unavailable.push('guardados en listas');console.warn('TONYSTUDIO: videosAddedToPlaylists no disponible',e)}
   r.yt.videoId=videoId;r.yt.analyticsImportedAt=new Date().toISOString();data[i]=r;
   await safeSave();render();
   const card=document.querySelector('[data-day-card="'+i+'"]');if(card)card.open=true;
-  ytStatus(i,'Estadísticas privadas importadas ✓'+(values.retention===undefined?' · retención no disponible':'')+(values.averageViewDuration===undefined?' · duración no disponible':'')+(values.subscribersGained===undefined?' · suscriptores ganados no disponibles':'')+(values.subscribersLost===undefined?' · suscriptores perdidos no disponibles':''));
+  ytStatus(i,'Estadísticas de YouTube Analytics importadas ✓'+(unavailable.length?' · Sin datos: '+unavailable.join(', '):''));
   toast('Estadísticas privadas importadas ✓');
  }catch(e){ytStatus(i,'No se pudieron importar las estadísticas privadas: '+e.message)}
 }
@@ -812,5 +835,5 @@ window.TonyFB = {
   sendReset
 };
 </script>
-<script>const APP_VERSION='v1.3.20';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.21';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
