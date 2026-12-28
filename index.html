@@ -169,7 +169,9 @@ main{padding-bottom:105px}
  <p class="creator-empty">Compará los registros de estadísticas de dos jornadas. Cada jornada tiene un registro de YouTube y otro de TikTok. Están disponibles las 30 jornadas, incluso las que todavía no tienen datos.</p>
  <div class="compare-controls">
   <label>Plataforma<select id="comparePlatform" class="creator-select"><option value="yt">▶ YouTube</option><option value="tt">♪ TikTok</option></select></label>
+  <label>Semana A<select id="compareWeekA" class="creator-select"></select></label>
   <label>Jornada A<select id="compareA" class="creator-select"></select></label>
+  <label>Semana B<select id="compareWeekB" class="creator-select"></select></label>
   <label>Jornada B<select id="compareB" class="creator-select"></select></label>
  </div>
  <div id="compareResult" class="compare-result"><p class="creator-empty">Guardá al menos dos jornadas con métricas para comenzar a comparar.</p></div>
@@ -1064,29 +1066,44 @@ function compareEntries(platform){
  }));
  return entries;
 }
+const compareWeekStarts=[0,7,14,21,28],compareWeekLengths=[7,7,7,7,2];
+function fillCompareWeeks(el){
+ if(el.options.length)return;
+ el.innerHTML=compareWeekStarts.map((_,i)=>'<option value="'+(i+1)+'">Semana '+(i+1)+'</option>').join('');
+}
+function fillCompareDays(el,week,preferred){
+ const start=compareWeekStarts[week-1],count=compareWeekLengths[week-1];
+ const valid=preferred!==''&&preferred!==undefined&&preferred!==null&&Number(preferred)>=start&&Number(preferred)<start+count;
+ const selected=valid?Number(preferred):start;
+ el.innerHTML=Array.from({length:count},(_,i)=>'<option value="'+(start+i)+'">Jornada '+(i+1)+'</option>').join('');
+ el.value=String(selected);
+}
 function renderComparator(){
- const platformEl=document.getElementById('comparePlatform'),aEl=document.getElementById('compareA'),bEl=document.getElementById('compareB'),result=document.getElementById('compareResult');
- if(!platformEl||!aEl||!bEl||!result)return;
- const platform=platformEl.value||'yt',entries=compareEntries(platform);
- const previousA=aEl.value,previousB=bEl.value;
- const optionHTML=entries.map(x=>'<option value="'+x.day+'">'+safeCreatorText(x.label)+'</option>').join('');
- aEl.innerHTML=optionHTML;bEl.innerHTML=optionHTML;
- if(!entries.length){result.innerHTML='<p class="creator-empty">Todavía no hay jornadas con métricas de '+(platform==='yt'?'YouTube':'TikTok')+'. Guardá jornadas para compararlas.</p>';return}
- const choose=(wanted,fallback)=>entries.some(x=>String(x.day)===wanted)?wanted:String(fallback);
- aEl.value=choose(previousA,entries[0].day);
- const second=entries.find(x=>String(x.day)!==aEl.value);
- bEl.value=choose(previousB,second?second.day:entries[0].day);
- if(entries.length<2){result.innerHTML='<p class="creator-empty">Necesitás al menos dos jornadas con datos de '+(platform==='yt'?'YouTube':'TikTok')+' para compararlas.</p>';return}
- const left=entries.find(x=>String(x.day)===aEl.value),right=entries.find(x=>String(x.day)===bEl.value);
- if(!left||!right||left.day===right.day){result.innerHTML='<p class="creator-empty">Elegí dos jornadas diferentes para ver la comparación.</p>';return}
+ const platformEl=document.getElementById('comparePlatform'),
+  weekAEl=document.getElementById('compareWeekA'),weekBEl=document.getElementById('compareWeekB'),
+  aEl=document.getElementById('compareA'),bEl=document.getElementById('compareB'),
+  result=document.getElementById('compareResult');
+ if(!platformEl||!weekAEl||!weekBEl||!aEl||!bEl||!result)return;
+ const platform=platformEl.value||'yt';
+ fillCompareWeeks(weekAEl);fillCompareWeeks(weekBEl);
+ const weekA=Math.min(5,Math.max(1,Number(weekAEl.value)||1));
+ const weekB=Math.min(5,Math.max(1,Number(weekBEl.value)||1));
+ fillCompareDays(aEl,weekA,aEl.value);
+ fillCompareDays(bEl,weekB,bEl.value);
+ const entries=compareEntries(platform);
+ const left=entries.find(x=>String(x.day)===aEl.value);
+ const right=entries.find(x=>String(x.day)===bEl.value);
+ if(!left||!right){result.innerHTML='<p class="creator-empty">No se pudieron cargar las jornadas seleccionadas.</p>';return}
+ if(left.day===right.day){result.innerHTML='<p class="creator-empty">Elegí dos jornadas diferentes para ver la comparación.</p>';return}
  const rows=compareMetricSets[platform].filter(([key])=>
   (left.values[key]!==''&&left.values[key]!==undefined&&left.values[key]!==null)||
   (right.values[key]!==''&&right.values[key]!==undefined&&right.values[key]!==null)
  );
+ if(!rows.length){result.innerHTML='<p class="creator-empty">Todavía no hay métricas cargadas en estas dos jornadas.</p>';return}
  const rowHTML=rows.map(([key,label,type])=>{
   const av=left.values[key],bv=right.values[key],an=Number(av),bn=Number(bv);
   let delta='Sin comparación',cls='';
-  if(av!==''&&av!==undefined&&bv!==''&&bv!==undefined&&Number.isFinite(an)&&Number.isFinite(bn)){
+  if(av!==''&&av!==undefined&&av!==null&&bv!==''&&bv!==undefined&&bv!==null&&Number.isFinite(an)&&Number.isFinite(bn)){
    const diff=bn-an,unit=type==='percent'?' pp':type==='seconds'?' s':'';
    const pct=an!==0?' ('+(diff>0?'+':'')+((diff/an)*100).toFixed(1)+'%)':'';
    delta=(diff>0?'+':'')+diff.toLocaleString('es-AR',{maximumFractionDigits:2})+unit+pct;
@@ -1097,11 +1114,13 @@ function renderComparator(){
  result.innerHTML='<table class="compare-table"><thead><tr><th>Métrica</th><th>A</th><th>B</th></tr></thead><tbody>'+rowHTML+'</tbody></table><p class="compare-summary">La columna B muestra el cambio frente a A. En retención, la diferencia se expresa en puntos porcentuales. Un valor mayor no siempre significa mejor rendimiento: interpretá cada métrica según el objetivo del contenido.</p>';
 }
 document.getElementById('comparePlatform')?.addEventListener('change',renderComparator);
+document.getElementById('compareWeekA')?.addEventListener('change',renderComparator);
+document.getElementById('compareWeekB')?.addEventListener('change',renderComparator);
 document.getElementById('compareA')?.addEventListener('change',renderComparator);
 document.getElementById('compareB')?.addEventListener('change',renderComparator);
 
 window.TonyCreatorHomeRefresh=updateCreatorHome;updateCreatorHome();renderPlan();renderIdeas();renderIncome();
 </script>
 
-<script>const APP_VERSION='v1.3.24.2';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
+<script>const APP_VERSION='v1.3.24.3';document.getElementById('appVersionGate').textContent='TONYSTUDIO '+APP_VERSION;document.getElementById('appVersionFooter').textContent='TONYSTUDIO '+APP_VERSION;</script>
 </body></html>
